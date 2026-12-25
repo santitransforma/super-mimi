@@ -220,3 +220,5 @@ input[type=text] { font: 700 20px/1 Kanit, sans-serif; border: 3px solid var(--t
   .ficha { align-self: end; grid-template-columns: auto auto; align-items: center; gap: 10px; } .portada .ficha > span { display: none; } .f-nom svg { width: 32px; height: 32px; } .f-veh button { padding: 9px 11px 7px; }
   .resultado { padding: 16px 14px 16px; gap: 10px; } .resultado .pie { bottom: -16px; margin: 0 -14px -16px; padding: 9px 14px 14px; } .resultado .fila { gap: 7px; } .resultado .fila button { padding: 10px 6px 8px; font-size: 16px; } .resultado .fila .grande { font-size: 23px; white-space: nowrap; } .tabla td { padding: 2px 6px; font-size: 16px; } .carta p { font-size: 18px; }
 }
+/* celular parado: logo más pequeño para que no tape a quien corre */
+@media (orientation: portrait) and (max-width: 560px) { .portada h1 { width: 42vw; } .f-nom b { font-size: clamp(24px, 8.4vw, 40px); -webkit-text-stroke-width: 7px; } }
