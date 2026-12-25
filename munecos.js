@@ -5,12 +5,20 @@
 
   // ---------- Personajes. Cada traje: [traje, detalle, capa, carrocería, detalle carrocería, casco] ----------
   const PERSONAS = {
-    mimi: { nombre: 'Mimi', letra: 'MIMI', piel: '#D9A07A', pelo: '#2B1A12', ojos: '#6B3A1E', peinado: 'trenza', casco: 'patin', frase: 'Súper humana sobre ruedas',
+    mimi: { nombre: 'Mimi', letra: 'MIMI', sello: 'estrella', rubor: '#DB8468', piel: '#D9A07A', pelo: '#2B1A12', ojos: '#6B3A1E', peinado: 'trenza', casco: 'patin', frase: 'Súper humana sobre ruedas',
       trajes: [['Súper Mimi', '#0F9A55', '#E8F03A', '#F0283C', '#12A85E', '#E8F03A', '#FFFFFF'], ['Tricolor', '#FFD90F', '#1A48C8', '#E0243A', '#1A48C8', '#FFD90F', '#FFFFFF'], ['Entreno', '#23242B', '#27C4E8', '#27C4E8', '#23242B', '#27C4E8', '#FFFFFF'], ['Fucsia', '#F0389A', '#FFFFFF', '#6A3BE0', '#F0389A', '#FFFFFF', '#FFFFFF']] },
-    santi: { nombre: 'Santi', letra: 'SANTI', piel: '#D9A07A', pelo: '#1E1511', ojos: '#4A2A18', peinado: 'corto', casco: 'liso', frase: 'El hermano que no regala nada',
-      trajes: [['Ámbar', '#20232E', '#FFB020', null, '#20232E', '#FFB020', '#FFB020'], ['Blanco', '#F2F3F7', '#2B62F0', null, '#F2F3F7', '#2B62F0', '#2B62F0']] },
-    kata: { nombre: 'Kata', letra: 'KATA', piel: '#E0AC88', pelo: '#3A2115', ojos: '#5A3420', peinado: 'largo', casco: 'liso', frase: 'La que lleva el ranking',
+    santi: { nombre: 'Santi', letra: 'SANTI', sello: 'mosqueton', rubor: '#D98C74', pant: '#4A4E5E', piel: '#D2A78A', pelo: '#1A1310', ojos: '#4A2A18', peinado: 'corto', casco: 'gorra', gafas: '#23242B', frase: 'El hermano que no regala nada',
+      trajes: [['Negro', '#2A2C36', '#FF8A1C', null, '#2A2C36', '#FF8A1C', '#20212A'], ['Blanco', '#F2F3F7', '#2B62F0', null, '#F2F3F7', '#2B62F0', '#20212A']] },
+    kata: { nombre: 'Kata', letra: 'KATA', sello: 'flor', rubor: '#E58E8C', pant: '#4B3A78', piel: '#D9BAA8', pelo: '#94524F', mechas: '#E08FA3', ojos: '#2FA45C', peinado: 'melena', casco: 'melena', frase: 'La que lleva el ranking',
       trajes: [['Coral', '#FF5A6E', '#FFFFFF', null, '#FF5A6E', '#FFFFFF', '#FFFFFF'], ['Violeta', '#6A3BE0', '#FFD21F', null, '#6A3BE0', '#FFD21F', '#6A3BE0']] },
+    papa: { nombre: 'Papá', letra: 'PAPÁ', sello: 'gafas', rubor: '#D98C78', pant: '#33456E', piel: '#D8B199', pelo: '#5B5653', ojos: '#4A2A18', peinado: 'corto', casco: 'calvo', gafas: '#23242B', barba: '#5B5653', frase: 'Más sabe el papá por viejo',
+      trajes: [['Azul', '#1E4FC2', '#FFFFFF', null, '#1E4FC2', '#FFD21F', '#1E4FC2'], ['Vinotinto', '#8E1F3C', '#FFD21F', null, '#8E1F3C', '#FFD21F', '#8E1F3C']] },
+    maycol: { nombre: 'Maycol', letra: 'MAYCOL', sello: 'rayo', rubor: '#E3958A', pant: '#2B2D3A', piel: '#D9BAA8', pelo: '#E9BE5C', mechas: '#F8DE94', ojos: '#2FA45C', peinado: 'corto', casco: 'corto', frase: 'No suelta ni una curva',
+      trajes: [['Turquesa', '#0FA3A3', '#FFFFFF', null, '#0FA3A3', '#FFD21F', '#0FA3A3'], ['Morado', '#5B35C9', '#C8F03A', null, '#5B35C9', '#C8F03A', '#5B35C9']] },
+    pipo: { nombre: 'Pipo', letra: 'PIPO', sello: 'hueso', pant: '#C08F50', piel: '#C08F50', pelo: '#4B4A52', ojos: '#2B1A12', peinado: 'corto', casco: 'yorkie', mano: '#E0BD80', talla: 0.86, frase: 'Yorkie. Muerde llantas',
+      trajes: [['Rojo', '#E3263B', '#FFFFFF', null, '#E3263B', '#FFD21F', '#E3263B'], ['Celeste', '#25A9E0', '#FFFFFF', null, '#25A9E0', '#FFFFFF', '#25A9E0']] },
+    kira: { nombre: 'Kira', letra: 'KIRA', sello: 'huella', pant: '#5B5D68', piel: '#5B5D68', pelo: '#3E4049', ojos: '#8A5428', peinado: 'corto', casco: 'zorro', mano: '#3E4049', talla: 0.94, frase: 'Mitad perrita, mitad zorrito',
+      trajes: [['Morado', '#5B5D68', '#7A3BE0', null, '#7A3BE0', '#E9E4FF', '#7A3BE0'], ['Lila', '#5B5D68', '#C24BD6', null, '#F2F3F7', '#C24BD6', '#C24BD6']] },
     jaguar: { nombre: 'Jaguar', letra: '', piel: '#F5A524', pelo: '#F5A524', ojos: '#2F8F3A', peinado: 'corto', casco: 'jaguar', frase: 'Sale rápido y muerde al final',
       trajes: [['Selva', '#2A2118', '#F5A524', null, '#F28A1C', '#2A2118', '#F5A524']] },
     colibri: { nombre: 'Colibrí', letra: '', piel: '#27C7A0', pelo: '#0E8C74', ojos: '#23242B', peinado: 'corto', casco: 'colibri', frase: 'Pequeño y dificilísimo de alcanzar',
@@ -68,29 +76,35 @@
 
   // ---------- Cabeza ----------
   function cabeza(p, tr) {
-    const L = new Lote(), casco = tr[6], piel = p.piel, animal = ['jaguar', 'colibri', 'delfin', 'condor'].includes(p.casco);
-    L.mas(bola(0.4, 22, 18), piel, [0, 0, 0], [0, 0, 0], [1, 0.96, 0.94]);
+    const L = new Lote(), casco = tr[6], piel = p.piel, animal = ['jaguar', 'colibri', 'delfin', 'condor', 'yorkie', 'zorro'].includes(p.casco), suelto = ['gorra', 'calvo', 'melena', 'yorkie', 'corto', 'zorro'].includes(p.casco);
+    const perro = p.casco === 'yorkie' || p.casco === 'zorro'; L.mas(bola(0.4, 22, 18), piel, [0, 0, 0], [0, 0, 0], [1, 0.96, 0.94]);
     if (!animal) for (const s of [1, -1]) L.mas(bola(0.085, 10, 8), piel, [s * 0.39, -0.06, 0.0], [0, 0, 0], [0.6, 1, 0.8]);
     for (const s of [1, -1]) { // ojos grandes
       L.mas(bola(0.112, 16, 12), '#FFFFFF', [s * 0.148, 0.0, 0.325], [0, s * 0.36, 0], [0.92, 1.12, 0.42], false);
       L.mas(bola(0.070, 14, 10), p.ojos, [s * 0.140, -0.006, 0.366], [0, s * 0.30, 0], [1, 1.08, 0.30], false);
+      L.mas(bola(0.054, 12, 8), new T.Color(p.ojos).lerp(new T.Color('#FFFFFF'), 0.34), [s * 0.139, -0.030, 0.3725], [0, s * 0.30, 0], [0.95, 0.72, 0.30], false); L.mas(bola(0.010, 6, 5), '#FFFFFF', [s * 0.138 - 0.022, -0.034, 0.3945], [0, 0, 0], [1, 1, 0.4], false);
+      if (!perro) L.mas(geo('parpado', () => new T.TorusGeometry(0.112, 0.0125, 6, 18, PI * 0.86)), '#17131F', [s * 0.148, 0.004, 0.340], [0, s * 0.36, PI * 0.07], [0.94, 1.13, 1], false); if (p.rubor) L.mas(bola(1, 12, 8), p.rubor, [s * 0.232, -0.118, 0.296], [0.2, s * 0.66, 0], [0.056, 0.034, 0.018], false);
       L.mas(bola(0.040, 12, 8), '#17131F', [s * 0.138, -0.006, 0.385], [0, s * 0.28, 0], [1, 1.08, 0.25], false);
       L.mas(bola(0.019, 8, 6), '#FFFFFF', [s * 0.138 + 0.024, 0.028, 0.394], [0, 0, 0], [1, 1, 0.4], false);
       if (p.peinado !== 'corto') for (let i = 0; i < 3; i++) L.mas(tubo(0.008, 0.004, 0.045, 5), '#17131F', [s * (0.215 + i * 0.012), 0.055 - i * 0.032, 0.318 - i * 0.008], [0.5, 0, -s * (1.0 + i * 0.25)], 1, false);
-      L.mas(tubo(0.016, 0.011, 0.11, 6), p.pelo === piel ? '#17131F' : p.pelo, [s * 0.095, 0.150, 0.352], [0.1, 0, -s * 1.42], 1, false);
+      L.mas(tubo(0.016, 0.011, 0.11, 6), p.casco === 'zorro' ? '#A9ABB8' : p.pelo === piel || perro ? '#6E4E26' : p.pelo, [s * 0.095, 0.150, 0.352], [0.1, 0, -s * (suelto ? 1.74 : 1.42)], 1, false);
     }
     if (p.casco === 'colibri') { L.mas(cil(0.004, 0.05, 0.52, 8), '#23242B', [0, -0.09, 0.60], [PI / 2, 0, 0]); }
     else if (p.casco === 'condor') { L.mas(bola(0.10, 12, 8), '#F2E3C0', [0, -0.09, 0.40], [0, 0, 0], [0.8, 0.8, 1.3]); L.mas(cil(0.0, 0.065, 0.16, 8), '#F2E3C0', [0, -0.15, 0.51], [PI, 0, 0]); }
     else if (p.casco === 'delfin') { L.mas(bola(0.15, 14, 10), piel, [0, -0.13, 0.38], [0, 0, 0], [1, 0.62, 1.5]); L.mas(aro(0.11, 0.011, 14, 6, PI), '#8E2F55', [0, -0.13, 0.50], [-PI / 2 + 0.1, 0, PI], [1, 1, 1], false); }
     else if (p.casco === 'jaguar') { for (const s of [1, -1]) L.mas(bola(0.10, 12, 8), '#FFF3DC', [s * 0.06, -0.13, 0.35], [0, 0, 0], [1, 0.8, 0.8], false); L.mas(bola(0.045, 10, 8), '#2A2118', [0, -0.075, 0.42], [0, 0, 0], [1.2, 0.8, 0.8], false); }
-    else { L.mas(bola(0.042, 10, 8), piel, [0, -0.075, 0.385], [0, 0, 0], [1, 0.85, 0.9], false); }
-    if (['patin', 'liso'].includes(p.casco)) { // sonrisa con dientes
+    else if (!perro) { L.mas(bola(0.042, 10, 8), piel, [0, -0.075, 0.385], [0, 0, 0], [1, 0.85, 0.9], false); }
+    if (!animal) { // sonrisa con dientes
       const b = [0, -0.155, 0.338]; L.mas(geo('boca', () => new T.SphereGeometry(0.105, 16, 8, 0, PI * 2, PI / 2, PI / 2)), '#7A2230', b, [-0.32, 0, 0], [1, 0.72, 0.38], false); L.mas(caja(0.165, 0.028, 0.02), '#FFFFFF', [0, -0.166, 0.376], [-0.25, 0, 0], 1, false);
     }
     if (p.casco === 'jaguar') L.mas(aro(0.05, 0.010, 10, 6, PI), '#2A2118', [0, -0.13, 0.425], [-0.2, 0, PI], [1, 1, 1], false);
     // pelo que asoma bajo el casco
     if (!animal) { L.mas(geo('nuca', () => new T.SphereGeometry(0.418, 20, 10, PI * 0.93, PI * 1.14, PI * 0.35, PI * 0.36)), p.pelo, [0, 0, 0]); for (const s of [1, -1]) if (p.peinado !== 'corto') L.mas(tubo(0.05, 0.016, 0.22, 7), p.pelo, [s * 0.345, 0.12, 0.165], [PI, 0, s * 0.10], 1); }
     if (p.peinado === 'largo') { L.mas(bola(0.32, 14, 12), p.pelo, [0, -0.28, -0.20], [0.2, 0, 0], [1.12, 1.15, 0.62]); }
+    if (p.gafas) { for (const s of [1, -1]) { L.mas(aro(0.128, 0.017, 26, 6), p.gafas, [s * 0.152, 0.0, 0.408], [0, s * 0.20, 0], [1, 0.94, 1], false); L.mas(tubo(0.013, 0.013, 0.34, 5), p.gafas, [s * 0.285, 0.02, 0.375], [-PI / 2, 0, s * -0.32], 1, false); } L.mas(tubo(0.014, 0.014, 0.07, 5), p.gafas, [0.035, 0.03, 0.432], [0, 0, PI / 2], 1, false); }
+    if (p.barba) { L.mas(geo('barba', () => new T.SphereGeometry(0.424, 26, 10, 0.02, PI - 0.04, PI * 0.685, PI * 0.30)), p.barba, [0, 0, 0], [0, 0, 0], [1, 0.99, 0.98]);
+      for (const s of [1, -1]) { L.mas(geo('patilla' + s, () => new T.SphereGeometry(0.420, 6, 8, s > 0 ? PI - 0.42 : 0.02, 0.40, PI * 0.50, PI * 0.22)), p.barba, [0, 0, 0], [0, 0, 0], [1, 0.98, 0.97], false); L.mas(bola(1, 12, 8), p.barba, [s * 0.062, -0.118, 0.386], [0, 0, -s * 0.35], [0.082, 0.026, 0.03], false); } }
+    if (suelto) { cabezaSuelta(L, p, tr); return L.hacer(); }
     // casco
     const capa = geo('casco', () => new T.SphereGeometry(0.455, 26, 12, 0, PI * 2, 0, PI * 0.485));
     L.mas(capa, casco, [0, 0.075, -0.035], [-0.12, 0, 0], [0.98, 0.93, 1.06]); L.mas(aro(0.448, 0.028, 26, 6), casco === '#FFFFFF' ? '#23242B' : tr[2], [0, 0.092, -0.040], [PI / 2 - 0.12, 0, 0], [0.98, 1.06, 1], false);
@@ -107,6 +121,42 @@
     if (p.casco === 'delfin') L.mas(geo('aleta', () => new T.ConeGeometry(0.16, 0.36, 10)), casco, [0, 0.60, -0.14], [-0.55, 0, 0], [0.34, 1, 1.1]);
     if (p.casco === 'condor') { for (let i = 0; i < 11; i++) { const a = i / 11 * PI * 2; L.mas(bola(0.12, 8, 6), '#FFFFFF', [Math.cos(a) * 0.29, -0.37, Math.sin(a) * 0.27 - 0.02]); } L.mas(bola(0.09, 10, 8), '#C8503C', [0, 0.52, 0.12], [0, 0, 0], [0.4, 0.9, 1.6]); }
     return L.hacer();
+  }
+
+  // Cabezas sin casco: gorra hacia atrás, calva, melena y el yorkie
+  function cabezaSuelta(L, p, tr) {
+    if (p.casco === 'gorra') { const c = tr[6];
+      L.mas(geo('gorra', () => new T.SphereGeometry(0.440, 26, 12, 0, PI * 2, 0, PI * 0.47)), c, [0, 0.055, -0.03], [-0.16, 0, 0], [1, 0.96, 1.02]);
+      L.mas(bola(1, 18, 12), p.piel, [0, 0.235, 0.348], [-0.62, 0, 0], [0.135, 0.085, 0.035], false); L.mas(aro(0.108, 0.013, 20, 6, PI), tr[2], [0, 0.228, 0.372], [-0.62, 0, 0], [1.22, 0.86, 1], false); for (const [x, a] of [[-0.075, 0.7], [-0.025, 0.25], [0.03, -0.2], [0.08, -0.7]]) L.mas(bola(1, 10, 8), p.pelo, [x, 0.272, 0.362], [-0.35, 0, a], [0.030, 0.062, 0.026], false); L.mas(aro(0.434, 0.026, 28, 6), tr[2], [0, 0.066, -0.032], [PI / 2 - 0.16, 0, 0], [1, 1.02, 1], false);
+      L.mas(geo('visera', () => new T.SphereGeometry(0.33, 20, 6, 0, PI * 2, 0, PI * 0.30)), c, [0, -0.055, -0.50], [-0.32, 0, 0], [0.98, 0.42, 1.05]); L.mas(bola(0.036, 8, 6), tr[2], [0, 0.478, -0.10], [0, 0, 0], 1, false);
+    } else if (p.casco === 'calvo') { L.mas(bola(1, 12, 8), '#FFF1E2', [0.12, 0.318, 0.185], [-0.85, 0, -0.35], [0.075, 0.012, 0.035], false);
+      if (p.barba) { const cana = '#A5A09B'; for (const [x, y, z, a, l] of [[-0.10, -0.335, 0.205, 0.25, 0.075], [0, -0.350, 0.225, 0, 0.085], [0.10, -0.335, 0.205, -0.25, 0.075]]) L.mas(bola(1, 10, 8), Math.abs(x) < 0.05 ? cana : p.barba, [x, y, z], [-0.25, 0, a], [0.075, l, 0.07]); for (const s of [1, -1]) L.mas(bola(1, 10, 8), cana, [s * 0.17, -0.262, 0.262], [0, 0, s * 0.5], [0.022, 0.06, 0.018], false).mas(bola(1, 10, 8), p.barba, [s * 0.150, 0.165, 0.352], [0, 0, s * 0.10], [0.068, 0.018, 0.02], false); }
+    } else if (p.casco === 'corto') { const m = p.mechas || p.pelo; // pelo corto con copete
+      L.mas(geo('corto', () => new T.SphereGeometry(0.436, 26, 12, 0, PI * 2, 0, PI * 0.44)), p.pelo, [0, 0.045, -0.045], [-0.40, 0, 0], [1.01, 0.99, 1.0]); for (const s of [1, -1]) L.mas(bola(1, 10, 8), p.pelo, [s * 0.372, 0.115, 0.045], [0, 0, s * 0.08], [0.045, 0.13, 0.12]);
+      for (const [x, y, z, a, k] of [[-0.20, 0.335, 0.22, 0.55, 0.9], [-0.08, 0.385, 0.255, 0.28, 1.1], [0.06, 0.40, 0.25, -0.12, 1.15], [0.19, 0.35, 0.215, -0.5, 0.95], [-0.02, 0.45, 0.10, 0.1, 1.1], [0.14, 0.43, 0.06, -0.3, 1], [-0.16, 0.43, 0.07, 0.35, 1]]) L.mas(bola(1, 10, 8), Math.abs(x) < 0.1 ? m : p.pelo, [x, y, z], [0.55, 0, a], [0.082 * k, 0.135 * k, 0.082 * k]);
+    } else if (p.casco === 'melena') { const m = p.mechas || p.pelo;
+      L.mas(geo('melena', () => new T.SphereGeometry(0.446, 26, 14, 0, PI * 2, 0, PI * 0.50)), p.pelo, [0, 0.035, -0.055], [-0.50, 0, 0], [1.03, 0.98, 1.02]); L.mas(bola(1, 18, 14), p.pelo, [0, -0.20, -0.25], [0.16, 0, 0], [0.42, 0.46, 0.21]);
+      for (const s of [1, -1]) { L.mas(bola(1, 14, 10), p.pelo, [s * 0.20, 0.275, 0.235], [0.55, s * 0.35, s * -0.75], [0.215, 0.085, 0.10]); L.mas(tubo(0.085, 0.07, 0.36, 9), p.pelo, [s * 0.385, 0.10, 0.03], [PI, 0, s * 0.05]); L.mas(bola(1, 12, 10), p.pelo, [s * 0.375, -0.33, -0.02], [0, 0, s * 0.12], [0.092, 0.17, 0.11]); L.mas(bola(1, 10, 8), m, [s * 0.395, -0.12, 0.075], [0, 0, s * 0.05], [0.036, 0.22, 0.03], false); L.mas(bola(1, 10, 8), m, [s * 0.16, 0.37, 0.12], [0.45, 0, s * -0.5], [0.16, 0.022, 0.045], false); }
+      for (const s of [1, -1]) { L.mas(bola(1, 12, 10), m, [s * 0.385, -0.44, -0.02], [0, 0, s * 0.2], [0.072, 0.105, 0.088]); L.mas(aro(0.052, 0.012, 14, 6), '#FFD21F', [s * 0.405, -0.20, 0.105], [0, s * 0.5, 0], 1, false); L.mas(bola(1, 10, 8), m, [s * 0.17, -0.28, -0.445], [0.05, 0, s * 0.12], [0.034, 0.24, 0.03], false); } L.mas(bola(1, 12, 10), m, [0, -0.56, -0.27], [0, 0, 0], [0.30, 0.14, 0.15]); for (let i = 0; i < 5; i++) L.mas(bola(0.052, 10, 8), '#FFFFFF', [0.345 + Math.cos(i * 1.257) * 0.022, 0.24 + Math.cos(i * 1.257) * 0.062, 0.20 + Math.sin(i * 1.257) * 0.062], [0, 0, 0], [0.7, 1, 1]); L.mas(bola(0.036, 10, 8), '#FFD21F', [0.385, 0.255, 0.215], [0, 0, 0], 1, false);
+      L.mas(geo('diadema', () => new T.TorusGeometry(0.452, 0.026, 7, 28, PI)), tr[1], [0, 0.03, -0.03], [-0.30, 0, 0], [1.03, 0.98, 1.3], false);
+    } else if (p.casco === 'zorro') { const g = p.piel, claro = '#8D8F9C', osc = '#3E4049'; // Kira: hocico largo, orejas paradas, gris canoso
+      L.mas(bola(1, 18, 14), osc, [0, 0.05, -0.10], [0, 0, 0], [0.408, 0.405, 0.375]);
+      for (const s of [1, -1]) { L.mas(geo('orejaz', () => new T.ConeGeometry(0.150, 0.46, 12)), osc, [s * 0.235, 0.485, -0.02], [-0.04, 0, -s * 0.20], [1, 1, 0.5]); L.mas(geo('orejinz', () => new T.ConeGeometry(0.088, 0.31, 10)), '#B9A3A8', [s * 0.233, 0.455, 0.036], [-0.04, 0, -s * 0.20], [1, 1, 0.5], false);
+        for (const [x, y, z, r, k] of [[0.385, -0.12, 0.06, 0.55, 1], [0.345, -0.24, 0.10, 0.75, 0.95], [0.26, -0.32, 0.14, 0.95, 0.85]]) L.mas(bola(1, 10, 8), k > 0.9 ? g : claro, [s * x, y, z], [0, 0, s * r], [0.075 * k, 0.15 * k, 0.075]);
+        L.mas(bola(1, 10, 8), claro, [s * 0.085, -0.150, 0.43], [0.1, 0, s * 0.3], [0.072, 0.060, 0.14], false); }
+      L.mas(bola(1, 16, 12), claro, [0, -0.085, 0.45], [0.10, 0, 0], [0.118, 0.092, 0.235]); L.mas(bola(1, 12, 10), g, [0, -0.012, 0.415], [0.28, 0, 0], [0.072, 0.052, 0.20], false); L.mas(bola(1, 12, 10), osc, [0, -0.185, 0.45], [0.12, 0, 0], [0.082, 0.045, 0.17]);
+      L.mas(bola(1, 12, 10), '#15131B', [0, -0.045, 0.675], [0, 0, 0], [0.066, 0.052, 0.045], false); L.mas(bola(0.014, 6, 5), '#FFFFFF', [0.022, -0.020, 0.708], [0, 0, 0], 1, false); L.mas(bola(1, 10, 8), '#FF7F93', [0, -0.215, 0.555], [0.45, 0, 0], [0.040, 0.018, 0.075], false);
+      for (const [x, a] of [[-0.06, 0.5], [0, 0], [0.06, -0.5]]) L.mas(bola(1, 8, 6), claro, [x, 0.405, 0.10], [-0.5, 0, a], [0.030, 0.085, 0.030], false);
+    } else { const c = p.piel, g = p.pelo, claro = '#E0BD80', luz = '#F3E2BC'; // Pipo: rubio crema, flequillo sobre los ojos, lomo oscuro
+      L.mas(bola(1, 16, 12), g, [0, 0.0, -0.13], [0, 0, 0], [0.420, 0.42, 0.36]); L.mas(bola(1, 16, 12), c, [0, 0.13, -0.05], [0, 0, 0], [0.40, 0.335, 0.37]);
+      for (const s of [1, -1]) { L.mas(geo('oreja', () => new T.ConeGeometry(0.145, 0.42, 12)), c, [s * 0.265, 0.475, -0.03], [-0.05, 0, -s * 0.24], [1, 1, 0.5]); L.mas(geo('orejin', () => new T.ConeGeometry(0.078, 0.26, 10)), '#D99A84', [s * 0.262, 0.435, 0.030], [-0.05, 0, -s * 0.24], [1, 1, 0.5], false);
+        for (const [x, y, a, k] of [[0.385, 0.42, 0.25, 1], [0.355, 0.56, 0.05, 0.95], [0.185, 0.50, -0.42, 0.8], [0.315, 0.68, -0.18, 0.8]]) L.mas(bola(1, 10, 8), k > 0.9 ? luz : claro, [s * x, y, 0.0], [0, 0, s * a], [0.042 * k, 0.130 * k, 0.042 * k]);   // pelos largos de la oreja
+        for (const [x, y, z, a, k, q] of [[0.365, -0.10, 0.08, 0.16, 1.1, c], [0.315, -0.26, 0.19, 0.26, 1.2, claro], [0.20, -0.32, 0.29, 0.20, 1.15, c], [0.265, -0.20, 0.265, 0.16, 0.9, luz]]) L.mas(bola(1, 10, 8), q, [s * x, y, z], [0.1, 0, s * a], [0.090 * k, 0.21 * k, 0.080]);
+        L.mas(bola(1, 12, 8), claro, [s * 0.085, -0.170, 0.42], [0.15, 0, s * 0.40], [0.078, 0.155, 0.075]); L.mas(bola(1, 10, 8), luz, [s * 0.050, -0.135, 0.485], [0.1, 0, s * 0.55], [0.030, 0.105, 0.030], false);
+        for (const [x, y, z, a, l, q] of [[0.045, 0.255, 0.330, 0.30, 0.125, luz], [0.125, 0.250, 0.325, 0.62, 0.150, claro], [0.215, 0.215, 0.290, 0.62, 0.160, luz], [0.295, 0.130, 0.235, 0.42, 0.170, claro]]) L.mas(bola(1, 10, 8), q, [s * x, y, z], [-0.42, 0, s * a], [0.040, l, 0.034]); }   // flequillo abierto a los lados
+      L.mas(bola(1, 14, 10), claro, [0, -0.095, 0.40], [0, 0, 0], [0.130, 0.095, 0.145]); L.mas(bola(1, 14, 10), '#26242B', [0, -0.050, 0.535], [0, 0, 0], [0.070, 0.054, 0.046], false); L.mas(bola(0.014, 6, 5), '#FFFFFF', [0.024, -0.024, 0.570], [0, 0, 0], 1, false); L.mas(bola(1, 10, 8), '#FF7F93', [0, -0.260, 0.455], [0.35, 0, 0], [0.044, 0.070, 0.022], false);
+      for (const [x, a, l] of [[0, 0, 0.15], [0.065, -0.55, 0.13], [-0.065, 0.55, 0.13]]) L.mas(bola(1, 10, 8), x ? claro : luz, [x * 1.4, 0.455, 0.04], [-0.35, 0, a], [0.052, l, 0.052]);
+    }
   }
 
   // ---------- Vehículos ----------
@@ -157,6 +207,35 @@
 
   const LA = 0.25, LP = 0.32; // largo de cada hueso de brazo y pierna
 
+  // Ropa y accesorio de cada quien, para que se reconozcan hasta de espaldas
+  function ropa(L, p, tr) {
+    const c = tr[1], c2 = tr[2], k = p.sello;
+    if (k === 'estrella') { L.mas(estrella(), '#FFD21F', [0, 0.07, 0.165], [0, 0, 0], [0.62, 0.62, 0.9]).mas(aro(0.120, 0.030, 16, 6), c2, [0, 0.315, 0], [PI / 2, 0, 0], 1, false); }
+    else if (k === 'mosqueton') { L.mas(aro(0.052, 0.014, 16, 6), '#FF8A1C', [0.205, 0.0, 0.03], [0, PI / 2, 0], [1, 1.5, 1]).mas(cil(0.062, 0.070, 0.13, 12), '#3A4F9E', [0, 0.005, -0.205]).mas(aro(0.062, 0.018, 14, 6), '#FFFFFF', [0, 0.072, -0.205], [PI / 2, 0, 0], 1, false); }
+    else if (k === 'flor') { L.mas(aro(0.128, 0.034, 16, 6), c2, [0, 0.305, 0], [PI / 2, 0, 0], [1, 0.9, 1]).mas(bola(0.030, 10, 8), '#2FA45C', [0, 0.300, 0.150], [0, 0, 0], [0.85, 1.25, 0.7]); for (const s of [1, -1]) L.mas(caja(0.020, 0.24, 0.02), c2, [s * 0.150, 0.18, 0.105], [0, 0, 0], 1, false); }
+    else if (k === 'gafas') { L.mas(bola(1, 16, 12), c, [0, 0.12, 0.055], [0, 0, 0], [0.212, 0.160, 0.165]); for (const s of [1, -1]) L.mas(cil(0.005, 0.075, 0.12, 4), c2, [s * 0.070, 0.312, 0.130], [0.5, 0, s * 2.1], [1, 1, 0.4]); }
+    else if (k === 'rayo') { L.mas(bola(1, 16, 12), c, [0, 0.285, -0.150], [0.35, 0, 0], [0.190, 0.085, 0.125]).mas(aro(0.135, 0.040, 18, 7), c, [0, 0.305, -0.01], [PI / 2 - 0.2, 0, 0]); for (const s of [1, -1]) L.mas(tubo(0.011, 0.011, 0.11, 6), '#FFFFFF', [s * 0.060, 0.285, 0.165], [PI + 0.05, 0, 0], 1, false).mas(bola(0.017, 8, 6), '#FFD21F', [s * 0.060, 0.170, 0.178], [0, 0, 0], 1, false); }
+    else if (k === 'huella') { L.mas(bola(1, 16, 12), '#FFFFFF', [0, 0.205, 0.075], [0.08, 0, 0], [0.150, 0.150, 0.125]); for (const s of [-1, 0, 1]) L.mas(bola(1, 10, 8), '#FFFFFF', [s * 0.060, 0.085 - (s ? 0 : 0.02), 0.150], [0.1, 0, s * 0.3], [0.045, 0.065, 0.040]); L.mas(aro(0.135, 0.034, 18, 7), '#7A3BE0', [0, 0.318, 0.005], [PI / 2, 0, 0]).mas(cil(0.036, 0.036, 0.018, 14), '#FFD21F', [0, 0.262, 0.185], [PI / 2, 0, 0]);
+      L.mas(bola(1, 12, 10), '#3E4049', [0, 0.05, -0.23], [0.6, 0, 0], [0.065, 0.09, 0.12]).mas(bola(1, 14, 10), '#5B5D68', [0, 0.20, -0.36], [-0.35, 0, 0], [0.105, 0.21, 0.105]).mas(bola(1, 12, 10), '#FFFFFF', [0, 0.385, -0.315], [-0.2, 0, 0], [0.066, 0.10, 0.066]); }
+    else if (k === 'hueso') { L.mas(aro(0.130, 0.028, 16, 6), '#1A48C8', [0, 0.315, 0], [PI / 2, 0, 0]).mas(bola(1, 12, 10), '#E0BD80', [0, 0.06, -0.21], [0.4, 0, 0], [0.06, 0.09, 0.09]).mas(bola(1, 12, 10), '#4B4A52', [0, 0.20, -0.275], [-0.25, 0, 0], [0.07, 0.16, 0.075]).mas(bola(1, 10, 8), '#F3E2BC', [0, 0.335, -0.255], [0.2, 0, 0], [0.045, 0.075, 0.045]); L.mas(caja(0.07, 0.022, 0.02), '#FFD21F', [0, 0.268, 0.158], [0, 0, 0], 1, false); for (const s of [1, -1]) for (const y of [1, -1]) L.mas(bola(0.018, 8, 6), '#FFD21F', [s * 0.036, 0.268 + y * 0.012, 0.158], [0, 0, 0], 1, false); }
+  }
+  function reloj(base, p) { const m = new Lote().mas(tubo(0.058, 0.05, LA - 0.03, 10), p.piel).mas(cil(0.060, 0.060, 0.045, 14), '#23242B', [0, 0.165, 0]).mas(cil(0.040, 0.040, 0.03, 14), '#FFD21F', [0, 0.165, -0.055], [PI / 2, 0, 0]).hacer(); base.add(m); return m; }
+  // Figura del emblema de cada corredor, centrada y mirando a +z
+  function emblema(L, k, y, z, e) {
+    const q = (g, c, x, yy, zz, r, s, b) => L.mas(g, c, [x * e, y + yy * e, z + zz * e], r, Array.isArray(s) ? s.map(v => v * e) : (s || 1) * e, b);
+    if (k === 'mosqueton') q(aro(0.16, 0.042, 22, 8), '#FF8A1C', 0, 0.02, 0, [0, 0, 0.25], [0.8, 1.3, 1]).mas(tubo(0.03 * e, 0.03 * e, 0.24 * e, 8), '#DDE3F0', [0.13 * e, y - 0.10 * e, z], [0, 0, 0.25]);
+    else if (k === 'flor') { for (let i = 0; i < 5; i++) q(bola(0.09, 12, 8), '#FFFFFF', Math.sin(i * 1.257) * 0.125, Math.cos(i * 1.257) * 0.125, 0, [0, 0, 0], [1, 1, 0.6]); q(bola(0.075, 12, 8), '#FFD21F', 0, 0, 0.03, [0, 0, 0], [1, 1, 0.9]); }
+    else if (k === 'gafas') { for (const s of [1, -1]) q(aro(0.105, 0.030, 20, 8), '#23242B', s * 0.135, 0.02, 0, [0, 0, 0], 1).mas(cil(0.10 * e, 0.10 * e, 0.02 * e, 18), '#CFEFFF', [s * 0.135 * e, y + 0.02 * e, z], [PI / 2, 0, 0], 1, false); q(caja(0.08, 0.035, 0.04), '#23242B', 0, 0.04, 0, [0, 0, 0], 1); }
+    else if (k === 'rayo') { q(geo('rayo', () => { const s = new T.Shape(); [[0.05, 0.24], [-0.15, -0.03], [-0.02, -0.03], [-0.07, -0.24], [0.15, 0.05], [0.02, 0.05]].forEach(([x, yy], i) => i ? s.lineTo(x, yy) : s.moveTo(x, yy)); return new T.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: false }); }), '#FFD21F', 0, 0, -0.035, [0, 0, 0], 1.05); }
+    else if (k === 'hueso') { q(cil(0.05, 0.05, 0.26, 10), '#FFF6E0', 0, 0, 0, [0, 0, PI / 2], 1); for (const s of [1, -1]) for (const v of [1, -1]) q(bola(0.072, 10, 8), '#FFF6E0', s * 0.14, v * 0.05, 0, [0, 0, 0], 1); }
+    else if (k === 'huella') { q(bola(0.115, 14, 10), '#FFFFFF', 0, -0.055, 0, [0, 0, 0], [1.15, 0.9, 0.6]); for (const [x, yy] of [[-0.145, 0.045], [-0.055, 0.125], [0.055, 0.125], [0.145, 0.045]]) q(bola(0.050, 10, 8), '#FFFFFF', x, yy, 0, [0, 0, 0], [0.9, 1.2, 0.7]); }
+    else q(estrella(), '#FFD21F', 0, 0, -0.04, [0, 0, 0], [1.35, 1.35, 1.6]);
+  }
+  function sello(p, tr, veh) { // figura sobre la trompa y placa con el nombre atrás, que es lo que más se ve corriendo
+    const L = new Lote(), g = new T.Group(), carro = veh === 'carro'; if (carro) { L.mas(cil(0.03, 0.05, 0.12, 10), '#AEB4C6', [0, 0.75, 1.02]); emblema(L, p.sello, 0.98, 1.02, 0.95); } const y = carro ? 0.93 : 0.80, z = carro ? -1.36 : -1.31, w = carro ? 0.66 : 0.44, h = w * 0.36;
+    L.mas(bloque(w, h, 0.05, 0.03), '#FFFFFF', [0, y, z]).mas(caja(w * 0.94, h * 0.16, 0.055), tr[4], [0, y + h * 0.36, z], [0, 0, 0], 1, false); g.add(L.hacer()); const t = new T.Mesh(geo('placa' + veh, () => new T.PlaneGeometry(w * 0.92, h * 0.74)), new T.MeshBasicMaterial({ map: texto((p.letra || p.nombre).toUpperCase(), '#17153B', 256, 80, 74), transparent: true })); t.position.set(0, y - h * 0.09, z - 0.031); t.rotation.y = PI; g.add(t); return g;
+  }
+
   class Corredor {
     constructor(idPersona, vehiculo, traje = 0, propio) { this.g = new T.Group(); this.i = new T.Group(); this.g.add(this.i); this.t = Math.random() * 9; this.vol = 0; this.u = 0; this.lado = 1; this.fest = 0; this.armar(idPersona, vehiculo, traje, propio); }
     armar(idPersona, vehiculo, traje, propio) {
@@ -171,12 +250,12 @@
       else if (vehiculo === 'moto') { this.base.add(moto(tr[4], tr[5])); pon(0.40, 0.20, 0, 0.40, 1.02, true); pon(0.42, 0.26, 0, 0.42, -0.88); this.escapes = [[0.27, 0.56, -0.92], [-0.27, 0.56, -0.92]]; }
       else { this.pies = [1, -1].map(() => { const b = patin(tr[4] === '#23242B' ? '#FFFFFF' : tr[4], tr[5]); this.base.add(b); return b; }); this.escapes = null; }
       // cuerpo
-      this.tronco = new Lote().mas(tubo(0.19, 0.165, 0.30, 16), c, [0, 0, 0], [0, 0, 0], [1.08, 1, 0.86]).mas(aro(0.176, 0.036, 18, 6), c2, [0, 0.07, 0], [PI / 2, 0, 0], [1.1, 0.88, 1], false).hacer(); this.base.add(this.tronco);
-      if (p.letra) { const tx = texto(p.letra, c2, 256, 128, 96); for (const s of [1, -1]) { const m = new T.Mesh(geo('pecho' + s, () => new T.CylinderGeometry(0.190, 0.202, 0.17, 12, 1, true, (s > 0 ? 0 : PI) - 0.82, 1.64)), new T.MeshBasicMaterial({ map: tx, transparent: true })); m.position.y = 0.235; m.scale.set(1.09, 1, 0.92); this.tronco.add(m); } }
+      this.tronco = new Lote().mas(tubo(0.19, 0.165, 0.30, 16), c, [0, 0, 0], [0, 0, 0], [1.08, 1, 0.86]).mas(aro(0.176, 0.036, 18, 6), c2, [0, 0.07, 0], [PI / 2, 0, 0], [1.1, 0.88, 1], false); ropa(this.tronco, p, tr); this.tronco = this.tronco.hacer(); if (vehiculo !== 'patines') this.base.add(sello(p, tr, vehiculo)); this.base.add(this.tronco);
+      if (p.letra) { const tx = texto(p.letra, c2, 256, 128, 96); for (const s of p.sello === 'huella' ? [-1] : [1, -1]) { const m = new T.Mesh(geo('pecho' + s, () => new T.CylinderGeometry(0.190, 0.202, 0.17, 12, 1, true, (s > 0 ? 0 : PI) - 0.82, 1.64)), new T.MeshBasicMaterial({ map: tx, transparent: true })); m.position.y = 0.235; m.scale.set(1.09, 1, 0.92); this.tronco.add(m); } }
       this.cab = cabeza(p, tr); this.base.add(this.cab);
       const hueso = (r1, r2, l, col) => { const m = new Lote().mas(tubo(r1, r2, l, 10), col).hacer(); this.base.add(m); return m; };
-      this.m = [1, -1].map(s => { const o = { s, brazo: hueso(0.072, 0.062, LA, c), ante: hueso(0.058, 0.05, LA - 0.03, p.piel), mano: new Lote().mas(bola(0.075, 10, 8), '#23242B').hacer() }; this.base.add(o.mano);
-        if (vehiculo !== 'carro') { o.muslo = hueso(0.105, 0.085, LP, vehiculo === 'patines' || idPersona !== 'mimi' ? (c === '#FFD90F' ? c2 : '#23242B') : '#23242B'); o.pierna = hueso(0.082, 0.07, LP - 0.03, p.piel); if (vehiculo === 'moto') { o.bota = new Lote().mas(bola(1, 12, 8), '#FFFFFF', [0, -0.03, 0.05], [0, 0, 0], [0.095, 0.085, 0.18]).hacer(); this.base.add(o.bota); } } return o; });
+      this.m = [1, -1].map(s => { const o = { s, brazo: hueso(0.072, 0.062, LA, c), ante: s < 0 && p.sello === 'gafas' ? reloj(this.base, p) : hueso(0.058, 0.05, LA - 0.03, p.piel), mano: new Lote().mas(bola(0.075, 10, 8), p.mano || '#23242B').hacer() }; this.base.add(o.mano);
+        if (vehiculo !== 'carro') { o.muslo = hueso(0.105, 0.092, LP, p.pant ? p.pant : vehiculo === 'patines' || idPersona !== 'mimi' ? (c === '#FFD90F' ? c2 : '#23242B') : '#23242B'); o.pierna = hueso(p.pant ? 0.088 : 0.074, p.pant ? 0.076 : 0.066, LP - 0.03, p.pant || p.piel); if (vehiculo === 'moto') { o.bota = new Lote().mas(bola(1, 12, 8), '#FFFFFF', [0, -0.03, 0.05], [0, 0, 0], [0.095, 0.085, 0.18]).hacer(); this.base.add(o.bota); } } return o; });
       this.trenza = []; if (p.peinado === 'trenza') { for (let i = 0; i < 6; i++) { const m = new Lote().mas(bola(1, 10, 8), i === 5 ? c2 === '#1A48C8' ? '#E0243A' : c2 : p.pelo, [0, 0, 0], [0, 0, 0], i === 5 ? [0.055, 0.045, 0.055] : [0.098 - i * 0.008, 0.085, 0.092 - i * 0.007]).hacer(); this.base.add(m); this.trenza.push(m); } const m = new Lote().mas(bola(1, 8, 6), p.pelo, [0, 0, 0], [0, 0, 0], [0.05, 0.08, 0.05]).hacer(); this.base.add(m); this.trenza.push(m); }
       // capa
       const gc = this.gc = new T.PlaneGeometry(1, 1, 6, 8); this.capaN = gc.attributes.position.count; this.matCapa = new T.MeshLambertMaterial({ color: tr[3] || '#FFD21F', side: T.DoubleSide, emissive: tr[3] || '#FFD21F', emissiveIntensity: 0.28 }); this.capa = new T.Mesh(gc, this.matCapa); this.capa.frustumCulled = false; this.base.add(this.capa);
@@ -184,7 +263,7 @@
       this.llamas = [0, 1].map(() => { const g = new T.Group(), a = new T.Mesh(geo('ll', () => { const k = new T.ConeGeometry(0.15, 0.9, 10); k.rotateX(-PI / 2); k.translate(0, 0, -0.45); return k; }), matLlama), b = new T.Mesh(a.geometry, matLlama2); b.scale.set(0.55, 0.55, 0.62); b.position.z = 0.02; g.add(a, b); g.visible = false; this.base.add(g); return g; });
       this.chis = []; for (let i = 0; i < 8; i++) { const m = new T.Mesh(geo('chi', () => new T.OctahedronGeometry(0.075)), chispaM[0]); m.visible = false; this.base.add(m); this.chis.push(m); }
       this.estr = []; for (let i = 0; i < 5; i++) { const m = new T.Mesh(estrella(), matOro); m.visible = false; this.base.add(m); this.estr.push(m); }
-      this.talla = vehiculo === 'patines' ? 1.14 : 1; this.i.scale.setScalar(this.talla);
+      this.talla = (vehiculo === 'patines' ? 1.14 : 1) * (p.talla || 1); this.i.scale.setScalar(this.talla);
     }
     soltar() { if (this.som.parent) this.som.parent.remove(this.som); if (this.g.parent) this.g.parent.remove(this.g); while (this.i.children.length) this._tirar(this.i.children[0]); }
     _tirar(o) { this.i.remove(o); o.traverse(m => { if (m.isMesh && m.geometry && !Object.values(cache).includes(m.geometry)) m.geometry.dispose(); if (m.isMesh && (m.material === this.matCapa || (m.material && m.material.map && m.material.type === 'MeshBasicMaterial'))) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); }
@@ -229,5 +308,5 @@
       const n = e.chispa || 0; this.chis.forEach((m, i) => { m.visible = n > 0; if (n) { m.material = chispaM[n - 1]; const f = (t * 3.2 + i * 0.27) % 1, sd = i % 2 ? 1 : -1, x = veh === 'carro' ? 0.8 : 0.2; m.position.set(sd * (x + f * 0.35), 0.10 + 0.5 * f * (1 - f) * 2.2, -0.9 - f * 1.1); m.scale.setScalar((1.5 - f) * (n === 2 ? 1.25 : 0.95)); m.rotation.y = t * 9 + i; } });
     }
   }
-  window.Munecos = { PERSONAS, Corredor, Lote, toon, toonV, borde, bola, tubo, cil, caja, aro, bloque, geo, letrero, texto, matSombra, estrella, matOro };
+  window.Munecos = { PERSONAS, Corredor, cabeza, Lote, toon, toonV, borde, bola, tubo, cil, caja, aro, bloque, geo, letrero, texto, matSombra, estrella, matOro };
 })();
