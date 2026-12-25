@@ -205,8 +205,8 @@
   function controles(u) {
     const z = u.s.querySelector('.zona'), lado = ev => { const b = u.r, x = b.v ? b.x + b.w - ev.clientX : ev.clientX - b.x; return x < b.w / 2 ? 1 : -1; };
     const aplica = () => { let d = 0; for (const v of u.dedos.values()) d = v; u.dir = d; }; // manda el último dedo que tocó
-    z.addEventListener('pointerdown', ev => { ev.preventDefault(); Sonido.abrir(); if (E.pausa) return; try { z.setPointerCapture(ev.pointerId); } catch (e) { } const l = lado(ev); u.dedos.delete(ev.pointerId); u.dedos.set(ev.pointerId, l); aplica(); if (E.x && !E.x.truco(u.k) && E.x.t > -0.12 && E.x.t < 0.32) E.x.tocar(u.k); });
-    z.addEventListener('pointermove', ev => { if (u.dedos.has(ev.pointerId)) { u.dedos.set(ev.pointerId, lado(ev)); aplica(); } });
+    z.addEventListener('pointerdown', ev => { ev.preventDefault(); Sonido.abrir(); if (E.pausa && !E.sigue) return; try { z.setPointerCapture(ev.pointerId); } catch (e) { } const l = lado(ev); u.dedos.delete(ev.pointerId); u.dedos.set(ev.pointerId, l); aplica(); if (E.x && !E.pausa && !E.x.truco(u.k) && E.x.t > -0.12 && E.x.t < 0.32) E.x.tocar(u.k); });
+    z.addEventListener('pointermove', ev => { if (u.dedos.has(ev.pointerId) || (ev.buttons && (!E.pausa || E.sigue))) { u.dedos.set(ev.pointerId, lado(ev)); aplica(); } });
     for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) z.addEventListener(n, ev => { u.dedos.delete(ev.pointerId); aplica(); });
     u.obj.forEach(b => b.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); Sonido.abrir(); if (E.x && !E.pausa) E.x.tocar(u.k); })); u.dir = 0;
   }
@@ -320,9 +320,9 @@
   }
 
   function pausa() {
-    if (E.modo !== 'carrera' || E.pausa) return; E.pausa = true; Sonido.son('atras'); E.ui.forEach((u, i) => { u.dedos.clear(); u.dir = 0; Sonido.motor(i, 0, 0, true); }); $('#pausar').hidden = true;
+    if (E.modo !== 'carrera' || (E.pausa && !E.sigue)) return; clearTimeout(E.sigue); E.sigue = 0; E.pausa = true; Sonido.son('atras'); E.ui.forEach((u, i) => { u.dedos.clear(); u.dir = 0; Sonido.motor(i, 0, 0, true); }); $('#pausar').hidden = true;
     poner(`<div class="hoja pausa"><h2>En pausa</h2><button class="grande b-sigue">Seguir</button><button class="b-otra">Empezar de nuevo</button><button class="b-musica">${G.musica ? 'Quitar música' : 'Poner música'}</button><button class="b-casa">Salir</button></div>`,
-      { '.b-sigue': () => { E.pausa = false; poner(''); $('#pausar').hidden = false; Sonido.son('toque'); }, '.b-otra': () => { correr(E.def, E.as, E.copa, E.ex); }, '.b-musica': b => { G.musica = Sonido.musica = !G.musica; Sonido.volumen(); guardar(); b.textContent = G.musica ? 'Quitar música' : 'Poner música'; }, '.b-casa': () => E.ex && E.ex.av !== undefined ? aventura() : inicio() });
+      { '.b-sigue': () => { poner(''); $('#pausar').hidden = false; const yo = E; let n = 3; const va = () => { if (E !== yo) return; if (n) { E.ui.forEach(q => avisar(q, n, 0.1, true)); son('cuenta'); n--; E.sigue = setTimeout(va, 600); } else { E.sigue = 0; E.pausa = false; } }; va(); }, '.b-otra': () => { correr(E.def, E.as, E.copa, E.ex); }, '.b-musica': b => { G.musica = Sonido.musica = !G.musica; Sonido.volumen(); guardar(); b.textContent = G.musica ? 'Quitar música' : 'Poner música'; }, '.b-casa': () => E.ex && E.ex.av !== undefined ? aventura() : inicio() });
   }
   $('#pausar').addEventListener('click', pausa); document.addEventListener('visibilitychange', () => { if (document.hidden) { pausa(); Sonido.dormir(true); } else Sonido.dormir(false); });
 
@@ -330,7 +330,7 @@
   function ajustes() {
     const solo = navigator.standalone || matchMedia('(display-mode: standalone)').matches, si = (k, t) => `<div class="fila" style="justify-content:space-between"><b>${t}</b><div class="grupo"><button data-k="${k}" data-v="1" aria-pressed="${!!G[k]}">Sí</button><button data-k="${k}" data-v="" aria-pressed="${!G[k]}">No</button></div></div>`;
     poner(`<div class="hoja" style="width:min(620px,100%)"><header><h2>Ajustes</h2><button class="redondo b-x" aria-label="Cerrar">${I.cerrar}</button></header>${si('musica', 'Música')}${si('efectos', 'Efectos y motores')}<div class="fila" style="justify-content:space-between"><b>Dibujo</b><div class="grupo"><button data-dib="" aria-pressed="${!G.ligero}">Automático</button><button data-dib="1" aria-pressed="${!!G.ligero}">Ligero</button></div></div>
-      <button class="b-guia">Volver a ver las indicaciones</button><button class="b-regalo">Abrir el regalo otra vez</button>${solo || window.top !== window ? '' : '<p class="nota">Para tenerlo como app en el iPad: en Safari toca Compartir y luego «Agregar a inicio».</p>'}<p class="nota">Los nombres, récords y copas se guardan solo en este iPad. El juego no pide datos, no tiene compras ni avisos.</p></div>`,
+      <button class="b-guia">Volver a ver las indicaciones</button><button class="b-regalo">Abrir el regalo otra vez</button>${solo || window.top !== window ? '' : '<p class="nota">Para tenerlo como app en el iPad: en Safari toca Compartir y luego «Agregar a inicio».</p>'}<p class="nota">Si juegan tres o cuatro: en los Ajustes del iPad, en «Multitarea y gestos», apaguen los gestos de cuatro y cinco dedos. Así el iPad no se sale del juego.</p><p class="nota">Los nombres, récords y copas se guardan solo en este iPad. El juego no pide datos, no tiene compras ni avisos.</p></div>`,
       { '.b-x': () => { Sonido.son('atras'); pintarInicio(); }, '[data-k]': b => { G[b.dataset.k] = !!b.dataset.v; Sonido.musica = G.musica; Sonido.efectos = G.efectos; Sonido.volumen(); guardar(); Sonido.son('toque'); ajustes(); }, '[data-dib]': b => { G.ligero = !!b.dataset.dib; G.cal = G.ligero ? { bajo: 1.15, nivel: 1 } : null; mundo.recuerda(G.cal); mundo.ajustar(1); guardar(); Sonido.son('toque'); ajustes(); }, '.b-guia': b => { G.visto = false; G.trucos = false; guardar(); b.textContent = 'Saldrán en la próxima carrera'; }, '.b-regalo': () => regalo() });
   }
   const OJOS = ['#4A2A18', '#8A5A2B', '#2FA45C', '#2F86D6', '#23242B'], PIELES = ['#F7D3BA', '#F3C9A5', '#E0AC88', '#D9A07A', '#B97B52', '#8D5A3B', '#5F3B26'], PELOS = ['#17110E', '#2B1A12', '#5A3420', '#A5682A', '#E3B655', '#94524F', '#B9BBC6'], COLS = ['#F0283C', '#FF8A3D', '#FFD21F', '#0F9A55', '#1A9CE8', '#1E3FB8', '#6A3BE0', '#F0389A', '#23242B', '#FFFFFF'];

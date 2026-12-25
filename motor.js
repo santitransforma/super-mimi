@@ -165,7 +165,7 @@
       let tope = e.vmax; if (k.humano === null) tope *= this.ia * k.ritmo * (k.goma || 1); else if (this.humanos > 1 && k.puesto > 1) tope *= 1 + Math.min(0.045, (this.primero - k.p) * 0.0008);
       if (k.turbo > 0) tope *= 1.34; if (k.capa > 0) tope *= 1.07; if (k.iman > 0) tope *= 1.15; if (k.pipo > 0) tope *= 1.26; tope *= 1 + 0.0035 * k.est; tope *= 1 + 0.045 * e.arrastre * k.rueda; if (hierba && k.capa <= 0 && k.pipo <= 0) tope *= (k.turbo > 0 ? 0.82 : 0.62) * (e.orilla || 1); if (k.llego !== null) tope *= 0.55; if (k.trompo > 0) tope *= 0.3; if (k.lento > 0) tope *= 0.6;
       k.v += (k.v < tope ? e.acel * (k.turbo > 0 ? 2.2 : 1) * (1 - 0.6 * k.v / tope) : -(k.v - tope) * 2.4) * dt;
-      const dir = k.trompo > 0 ? 0 : k.desliza > 0 && !volar ? k.dir * 0.35 + Math.sin(k.desliza * 11) * 0.5 : k.dir; { const w = 15; k.gv += ((dir - k.vol) * w * w - 2 * 0.92 * w * k.gv) * dt; k.vol += k.gv * dt; } // el giro entra y sale con curva, como una mano de verdad
+      const dir = k.trompo > 0 ? 0 : k.desliza > 0 && !volar ? k.dir * 0.35 + Math.sin(k.desliza * 11) * 0.5 : k.dir; { const w = 18; k.gv += ((dir - k.vol) * w * w - 2 * 0.92 * w * k.gv) * dt; k.vol += k.gv * dt; } // el giro entra y sale con curva, como una mano de verdad
       // en la curva el vehículo se abre: hay que sostener el giro
       const fuerza = lim(q.k * k.v * 0.255, -0.29, 0.29) * (k.ayuda ? 0.35 : 1);
       const meta = k.vol * e.giro * (0.5 + 0.5 * Math.min(1, k.v / 16)) - (volar ? 0 : fuerza) - (k.ayuda && !volar ? lim(k.d * 0.06, -0.22, 0.22) * (1 - Math.abs(k.vol)) : 0); k.psi += (meta - k.psi) * Math.min(1, dt * (volar ? 1.5 : 6));
