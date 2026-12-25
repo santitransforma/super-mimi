@@ -1,0 +1,17 @@
+{
+  "name": "Súper Mimi",
+  "short_name": "Súper Mimi",
+  "description": "Carreras de carros, motos y patines para una a cuatro personas en el mismo iPad.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#17153B",
+  "theme_color": "#17153B",
+  "icons": [
+    { "src": "icono-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

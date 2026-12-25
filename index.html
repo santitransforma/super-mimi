@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Súper Mimi</title>
+<meta name="claude:search" content="Súper Mimi es un juego de carreras 3D de carros, motos y patines con ruedas, hecho como regalo de Navidad. Juegan de una a cuatro personas en la misma tableta, cada una con su parte de la pantalla. Tiene cuatro pistas, copa, objetos, derrapes con turbo y personajes propios. Se parece a los juegos de karts.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Súper Mimi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#17153B">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" href="icono-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,700;1,800&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<canvas id="lienzo" aria-label="Juego de carreras Súper Mimi"></canvas>
+<div id="asientos"></div>
+<div id="mapa" hidden></div>
+<button id="pausar" class="redondo" aria-label="Pausar" hidden><svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></svg></button>
+<main id="pantalla" aria-live="polite"><div class="cargando"><b>Súper Mimi</b><span>Armando las pistas</span></div></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+<script>
+if (!window.THREE) {
+  document.querySelector('#pantalla').innerHTML = '<div class="cargando"><b>Falta internet</b><span>La primera vez necesita conexión. Después abre sin ella.</span><button class="grande" onclick="location.reload()">Intentar otra vez</button></div>';
+}
+</script>
+<script src="motor.js"></script>
+<script src="munecos.js"></script>
+<script src="mundo.js"></script>
+<script src="sonido.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
