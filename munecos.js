@@ -56,6 +56,16 @@
   const sueltas = new WeakMap(); const plano = g => { if (!g.index) return g; let s = sueltas.get(g); if (!s) { s = g.toNonIndexed(); sueltas.set(g, s); } return s; };
   const suaves = new WeakMap();
   function suave(g) { let s = suaves.get(g); if (s) return s; const p = g.attributes.position, n = g.attributes.normal, m = new Map(), k = i => Math.round(p.getX(i) * 500) + ',' + Math.round(p.getY(i) * 500) + ',' + Math.round(p.getZ(i) * 500), v = V(0, 0, 0), vistos = {}; for (let i = 0; i < p.count; i++) { const q = k(i); v.fromBufferAttribute(n, i); let a = m.get(q); if (!a) m.set(q, a = { s: V(0, 0, 0), l: [] }); if (!a.l.some(o => o.dot(v) > 0.96)) { a.l.push(v.clone()); a.s.add(v); } } const f = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { v.copy(m.get(k(i)).s); if (v.lengthSq() < 1e-6) v.fromBufferAttribute(n, i); v.normalize(); f[i * 3] = v.x; f[i * 3 + 1] = v.y; f[i * 3 + 2] = v.z; } s = new T.BufferAttribute(f, 3); suaves.set(g, s); return s; }
+  // Memoria de piezas: esculpir a un corredor cuesta; repetirlo no. Las que nadie usa se van cuando pesan mucho
+  const obra = { llave: null, n: 0 }, piezas = new Map(), TOPE = 1.5e6; let puntos = 0;
+  const taller = (llave) => { obra.llave = llave; obra.n = 0; };
+  function guardado(L) {
+    if (!obra.llave) return L._une(L.p); const k = obra.llave + '#' + obra.n++; let g = piezas.get(k);
+    if (g && g.userData.piezas !== L.p.length) g = null; if (g) piezas.delete(k); else { g = L._une(L.p); g.computeBoundingSphere(); g.userData.guardada = true; g.userData.uso = 0; g.userData.piezas = L.p.length; for (const a of Object.values(g.attributes)) a.onUpload(function () { this.array = null; }); puntos += g.attributes.position.count; }
+    piezas.set(k, g); g.userData.uso++; return g;
+  }
+  function devuelve(g) { g.userData.uso--; if (puntos > TOPE) for (const [k, q] of piezas) { if (puntos <= TOPE) break; if (q.userData.uso <= 0) { piezas.delete(k); puntos -= q.attributes.position.count; q.dispose(); } } }
+
   class Lote {
     constructor(clase) { this.p = []; this.clase = clase || null; this.auto = {}; }
     mas(g, color, pos = [0, 0, 0], rot = [0, 0, 0], esc = 1, contorno = true, clase) {
@@ -70,7 +80,7 @@
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('aMat', new T.BufferAttribute(M, 4)); g.setAttribute('aAo', new T.BufferAttribute(Cine.cercania(P, N, lista, D, q => q.base), 1)); return g;
     }
     hacer(mat = toonV) { // toonV y borde quedan como nombres: ahora todo va con materiales reales y sin contorno
-      const m = new T.Mesh(this._une(this.p), mat === toonV ? Cine.matFino : mat); m.castShadow = m.receiveShadow = true; return m;
+      const m = new T.Mesh(guardado(this), mat === toonV ? Cine.matFino : mat); m.castShadow = m.receiveShadow = true; return m;
     }
   }
 
@@ -244,20 +254,21 @@
   class Corredor {
     constructor(idPersona, vehiculo, traje = 0, propio) { this.g = new T.Group(); this.i = new T.Group(); this.g.add(this.i); this.t = Math.random() * 9; this.vol = 0; this.u = 0; this.lado = 1; this.fest = 0; this.armar(idPersona, vehiculo, traje, propio); }
     armar(idPersona, vehiculo, traje, propio) {
-      const p = this.p = propio || PERSONAS[idPersona], tr = this.tr = p.trajes[traje % p.trajes.length]; this.veh = vehiculo;
+      const p = this.p = propio || PERSONAS[idPersona], tr = this.tr = p.trajes[traje % p.trajes.length]; this.veh = vehiculo; const quien = JSON.stringify([p.nombre, p.casco, p.peinado, p.sello, p.piel, p.pelo, p.ojos, p.mechas, p.gafas, p.barba, p.barbita, p.lentes, p.mano, p.pant, tr]);
       while (this.i.children.length) this._tirar(this.i.children[0]); this.i.clear();
       const c = tr[1], c2 = tr[2], L = new Lote(), X = window.Escultura, fina = this.fina = !!X && p.casco === 'patin' && p.peinado === 'trenza';
       this.som = new T.Mesh(geo('sombra', () => new T.CircleGeometry(1, 24)), matSombra); this.som.rotation.x = -PI / 2; this.som.scale.set(...(vehiculo === 'carro' ? [1.0, 1.6, 1] : vehiculo === 'moto' ? [0.55, 1.45, 1] : [0.6, 0.7, 1])); this.som.renderOrder = 1; if (!this.som2) this.som2 = null;
       this.base = new T.Group(); this.i.add(this.base); this.ruedas = []; this.dirs = [];
       const pon = (r, an, x, y, z, dir) => { const g = new T.Group(), w = fina && vehiculo === 'carro' ? X.rueda(r, an, tr[5]) : rueda(r, an, tr[5]); g.userData.y0 = y; g.userData.x0 = x; g.add(w); g.position.set(x, y, z); this.base.add(g); this.ruedas.push(w); if (dir) this.dirs.push(g); };
-      if (vehiculo === 'carro') { this.base.add(fina ? X.kart(tr[4], tr[5]) : carro(tr[4], tr[5])); if (fina) this.base.add(X.piernas(p)); for (const s of [1, -1]) { pon(0.30, 0.26, s * 0.74, 0.30, 0.92, true); pon(0.36, 0.34, s * 0.78, 0.36, -0.86); }
+      taller(vehiculo + fina + tr[4] + tr[5]); if (vehiculo === 'carro') { this.base.add(fina ? X.kart(tr[4], tr[5]) : carro(tr[4], tr[5])); if (fina) this.base.add(X.piernas(p)); for (const s of [1, -1]) { pon(0.30, 0.26, s * 0.74, 0.30, 0.92, true); pon(0.36, 0.34, s * 0.78, 0.36, -0.86); }
         const v = this.timon = fina ? X.timon(tr[5]) : new Lote().mas(aro(0.19, 0.035, 18, 6), '#23242B').hacer(); v.position.set(0, 0.92, 0.28); this.base.add(v); this.escapes = [[0.30, 0.60, -1.5], [-0.30, 0.60, -1.5]]; }
       else if (vehiculo === 'moto') { this.base.add(moto(tr[4], tr[5])); pon(0.40, 0.20, 0, 0.40, 1.02, true); pon(0.42, 0.26, 0, 0.42, -0.88); this.escapes = [[0.27, 0.56, -0.92], [-0.27, 0.56, -0.92]]; }
       else { this.pies = [1, -1].map(() => { const b = patin(tr[4] === '#23242B' ? '#FFFFFF' : tr[4], tr[5]); this.base.add(b); return b; }); this.escapes = null; }
       // cuerpo
+      taller('cuerpo' + quien + vehiculo);
       this.tronco = new Lote().mas(tubo(0.19, 0.165, 0.30, 16), c, [0, 0, 0], [0, 0, 0], [1.08, 1, 0.86]).mas(aro(0.176, 0.036, 18, 6), c2, [0, 0.07, 0], [PI / 2, 0, 0], [1.1, 0.88, 1], false); this.tronco.clase = 'tela'; ropa(this.tronco, p, tr); this.tronco = fina ? X.tronco(p, tr) : this.tronco.hacer(); if (vehiculo !== 'patines') this.base.add(sello(p, tr, vehiculo)); this.base.add(this.tronco);
       if (p.letra) { const tx = texto(p.letra, c2, 256, 128, 96); for (const s of p.sello === 'huella' ? [-1] : [1, -1]) { const m = new T.Mesh(geo('pecho' + s, () => new T.CylinderGeometry(0.190, 0.202, 0.17, 12, 1, true, (s > 0 ? 0 : PI) - 0.82, 1.64)), new T.MeshBasicMaterial({ map: tx, transparent: true })); m.position.y = 0.235; m.scale.set(1.09, 1, 0.92); this.tronco.add(m); } }
-      this.cab = fina ? X.cabeza(p, tr) : window.Rostros && Rostros.sirve(p) ? Rostros.cabeza(p, tr) : cabeza(p, tr); this.vivo = !!this.cab.userData.ojos; this.base.add(this.cab);
+      taller('cabeza' + quien); this.cab = fina ? X.cabeza(p, tr) : window.Rostros && Rostros.sirve(p) ? Rostros.cabeza(p, tr) : cabeza(p, tr); this.vivo = !!this.cab.userData.ojos; this.base.add(this.cab); taller('miembros' + quien + vehiculo + idPersona);
       const hueso = (r1, r2, l, col) => { const m = new Lote(col === p.piel ? 'piel' : 'tela').mas(tubo(r1, r2, l, 10), col).hacer(); this.base.add(m); return m; };
       this.m = [1, -1].map(s => { const o = fina ? { s, brazo: X.manga(c, c2), ante: X.antebrazo(p), mano: X.guante(s, c2) } : { s, brazo: hueso(0.072, 0.062, LA, c), ante: s < 0 && p.sello === 'gafas' ? reloj(this.base, p) : hueso(0.058, 0.05, LA - 0.03, p.piel), mano: new Lote().mas(bola(0.075, 10, 8), p.mano || '#23242B').hacer() }; if (fina) this.base.add(o.brazo, o.ante); this.base.add(o.mano);
         if (vehiculo !== 'carro') { o.muslo = hueso(0.105, 0.092, LP, p.pant ? p.pant : vehiculo === 'patines' || idPersona !== 'mimi' ? (c === '#FFD90F' ? c2 : '#23242B') : '#23242B'); o.pierna = hueso(p.pant ? 0.088 : 0.074, p.pant ? 0.076 : 0.066, LP - 0.03, p.pant || p.piel); if (vehiculo === 'moto') { o.bota = new Lote().mas(bola(1, 12, 8), '#FFFFFF', [0, -0.03, 0.05], [0, 0, 0], [0.095, 0.085, 0.18]).hacer(); this.base.add(o.bota); } } return o; });
@@ -268,10 +279,10 @@
       this.llamas = [0, 1].map(() => { const g = new T.Group(), a = new T.Mesh(geo('ll', () => { const k = new T.ConeGeometry(0.15, 0.9, 10); k.rotateX(-PI / 2); k.translate(0, 0, -0.45); return k; }), matLlama), b = new T.Mesh(a.geometry, matLlama2); b.scale.set(0.55, 0.55, 0.62); b.position.z = 0.02; g.add(a, b); g.visible = false; this.base.add(g); return g; });
       this.chis = []; for (let i = 0; i < 8; i++) { const m = new T.Mesh(geo('chi', () => new T.OctahedronGeometry(0.075)), chispaM[0]); m.visible = false; this.base.add(m); this.chis.push(m); }
       this.estr = []; for (let i = 0; i < 5; i++) { const m = new T.Mesh(estrella(), matOro); m.visible = false; this.base.add(m); this.estr.push(m); }
-      this.talla = (vehiculo === 'patines' ? 1.14 : 1) * (p.talla || 1); this.i.scale.setScalar(this.talla); this.vy = 0; this.sy = 0; this.vAnt = 0; this.volAnt = 0; Cine.lineal(this.g);
+      this.talla = (vehiculo === 'patines' ? 1.14 : 1) * (p.talla || 1); this.i.scale.setScalar(this.talla); this.vy = 0; this.sy = 0; this.vAnt = 0; this.volAnt = 0; Cine.lineal(this.g); taller(null);
     }
     soltar() { if (this.som.parent) this.som.parent.remove(this.som); if (this.g.parent) this.g.parent.remove(this.g); while (this.i.children.length) this._tirar(this.i.children[0]); }
-    _tirar(o) { this.i.remove(o); o.traverse(m => { if (m.isMesh && m.geometry && !Object.values(cache).includes(m.geometry)) m.geometry.dispose(); if (m.isMesh && (m.material === this.matCapa || m.material.userData.propio || (m.material && m.material.map && m.material.type === 'MeshBasicMaterial'))) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); }
+    _tirar(o) { this.i.remove(o); o.traverse(m => { if (m.isMesh && m.geometry && m.geometry.userData.guardada) devuelve(m.geometry); else if (m.isMesh && m.geometry && !Object.values(cache).includes(m.geometry)) m.geometry.dispose(); if (m.isMesh && (m.material === this.matCapa || m.material.userData.propio || (m.material && m.material.map && m.material.type === 'MeshBasicMaterial'))) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); }
     _h(m, a, b) { m.position.copy(a); m.quaternion.setFromUnitVectors(ARRIBA, V(0, 0, 0).subVectors(b, a).normalize()); }
     _codo(h, a, l, polo) { const d = V(0, 0, 0).subVectors(a, h); let L = d.length(); if (L > 2 * l - 0.004) { a.copy(h).addScaledVector(d, (2 * l - 0.004) / L); d.subVectors(a, h); L = 2 * l - 0.004; } d.divideScalar(L || 1); const n = Math.sqrt(Math.max(0, l * l - L * L / 4)); polo.addScaledVector(d, -polo.dot(d)).normalize(); return h.clone().addScaledVector(d, L / 2).addScaledVector(polo, n); }
 

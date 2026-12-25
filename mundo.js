@@ -16,7 +16,7 @@
     constructor(lienzo) {
       this.r = new T.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' });
       this.dpr = Math.min(window.devicePixelRatio || 1, 2); this.calidad = this.dpr; this.r.setPixelRatio(this.calidad); this.r.autoClear = false;
-      const r = this.r; r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.CustomToneMapping; r.toneMappingExposure = 0.80; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; this.nivel = 3; this.fotos = {}; this.foto('horizonte-playa.jpg');
+      const r = this.r; r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.CustomToneMapping; r.toneMappingExposure = 0.80; r.debug.checkShaderErrors = /[?&]prueba/.test(location.search); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; this.nivel = 3; this.fotos = {}; this.foto('horizonte-playa.jpg');
       this.t = 0; this.pistas = {}; this.medir();
       this.taller = this._taller();
     }
@@ -25,6 +25,7 @@
     // niveles: 3 sombras finas · 2 sombras medianas · 1 solo la mancha bajo cada corredor
     ponNivel(n) { this.nivel = n; Munecos.matSombra.opacity = n > 1 ? 0.12 : 0.30; }
     // si la tableta no alcanza: primero menos nitidez, luego sombras más simples, luego sin sombras, y al final menos nitidez otra vez
+    recuerda(c) { this.bajo = c && c.bajo; this.nivelTope = c && c.nivel; }
     bajarCalidad() { if (this.calidad <= 1.45 && this.nivel > 1) { this.nivelTope = this.nivel - 1; this.ponNivel(this.nivelTope); return true; } if (this.calidad <= 0.9) return false; this.bajo = Math.max(0.85, this.calidad - 0.3); this.calidad = this.bajo; this.r.setPixelRatio(this.calidad); this.medir(); return true; }
 
     // la foto del horizonte se pide una vez; quien la necesite antes de que llegue, espera su turno
