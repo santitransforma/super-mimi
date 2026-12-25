@@ -35,6 +35,7 @@
   let mundo; try { mundo = new Mundo($('#lienzo')); } catch (e) { $('#pantalla').innerHTML = '<div class="cargando"><b>Súper Mimi</b><span>Este navegador no pudo abrir el 3D. Ábrelo en Safari con el iPad actualizado.</span></div>'; return; }
   const cam = [0, 1, 2, 3].map(() => new T.PerspectiveCamera(62, 1, 0.3, 1100));
   mundo.recuerda(G.cal);
+  if (!G.m924) { G.m924 = true; const g = G.asientos[0]; if (g && g.persona === 'mimi') G.asientos = [{ ...g, veh: 'moto', traje: 4 }, ...G.asientos.slice(1)]; guardar(); } // quien ya jugaba la estrena también
   const ORO = 100, dorado = p => G.estrellas >= ORO ? { ...p, trajes: [...p.trajes, ['Dorado', '#F5B800', '#FFFFFF', p.trajes[0][3] ? '#F0283C' : null, '#F5B800', '#F0283C', '#F5B800']] } : p;
   const personas = () => Object.fromEntries(Object.entries(todos()).map(([k, p]) => [k, dorado(p)]));
   const todos = () => ({ ...PERSONAS, ...Object.fromEntries(G.familia.map((f, i) => ['f' + i, hacerFamilia(f)])) });
@@ -58,17 +59,19 @@
   // ---------- Regalo ----------
   function regalo() {
     fin(); E = { modo: 'regalo', t: 0, abre: 0 }; mundo.ajustar(1); const S = mundo.taller; limpiarTaller(); S.regalo.visible = true; S.base.visible = false; S.tapa.position.set(0, 2.1, 0); S.tapa.rotation.set(0, 0, 0); S.regalo.position.set(0, 0, 0); S.cajon.visible = S.tapa.visible = true;
-    E.k = new Corredor('mimi', 'carro', 0); E.k.g.visible = false; S.e.add(E.k.g); S.mimi = E.k;
+    E.k = new Corredor('mimi', 'moto', 4); E.k.g.visible = false; S.e.add(E.k.g); S.mimi = E.k;
     poner(`<button class="regalo abrir" aria-label="Abrir el regalo de Mimi"><span class="rotulo">Para Mimi</span><span class="toca">Toca para abrir</span></button>`, { '.abrir': () => { if (E.abre) return; E.abre = 0.001; Sonido.son('tiembla'); poner(''); } });
   }
   function carta() {
-    poner(`<div class="carta"><p>Mimi, este juego no está en ninguna tienda. Es tuyo: tiene tu casco, tu trenza, tu capa y tu pista azul.</p><p>Escoge carro, moto o patines, invita a alguien a correr en el mismo iPad y no me tengas piedad.</p><p class="firma">Feliz Navidad. Santi</p><button class="grande">¡A correr!</button></div>`, { button: () => { G.abierto = true; guardar(); Sonido.son('listo'); inicio(); } });
+    poner(`<div class="carta"><p>Mimi, este juego no está en ninguna tienda. Es tuyo: tiene tu casco, tu trenza, tu capa, tu moto 924 y tu pista azul.</p><p>Escoge carro, moto o patines, invita a alguien a correr en el mismo iPad y no me tengas piedad.</p><p class="firma">Feliz Navidad. Santi</p><button class="grande">¡A correr!</button></div>`, { button: () => { G.abierto = true; guardar(); Sonido.son('listo'); inicio(); } });
   }
 
   // ---------- Inicio: la familia en la línea de salida ----------
-  const VEH = { mimi: 'carro', santi: 'moto', kata: 'patines', sara: 'patines', papa: 'carro', maycol: 'moto', pipo: 'carro', kira: 'patines', jaguar: 'moto', colibri: 'patines', delfin: 'carro', condor: 'moto' };
+  // la moto 924 trae su traje: se pone al subirse y se quita al bajarse
+  const T924 = 4, viste = (p, veh, t) => p !== 'mimi' ? t || 0 : veh === 'moto' ? t || T924 : t === T924 ? 0 : t || 0;
+  const VEH = { mimi: 'moto', santi: 'moto', kata: 'patines', sara: 'patines', papa: 'carro', maycol: 'moto', pipo: 'carro', kira: 'patines', jaguar: 'moto', colibri: 'patines', delfin: 'carro', condor: 'moto' };
   const FILA = [[12.2, 0], [8.0, 3.0], [8.0, -3.0], [3.4, 5.1], [3.4, -5.1], [2.4, 1.7], [2.4, -1.9]];
-  const caras = {}, HECHOS = { mimi: 4, santi: 2, kata: 2, sara: 2, papa: 2, maycol: 2, pipo: 2, kira: 2, jaguar: 1, colibri: 1, delfin: 1, condor: 1 }; function cara(id, traje = 0) { // retrato hecho con el mismo muñeco 3D; los de siempre ya vienen dibujados
+  const caras = {}, HECHOS = { mimi: 5, santi: 2, kata: 2, sara: 2, papa: 2, maycol: 2, pipo: 2, kira: 2, jaguar: 1, colibri: 1, delfin: 1, condor: 1 }; function cara(id, traje = 0) { // retrato hecho con el mismo muñeco 3D; los de siempre ya vienen dibujados
     if (traje < (HECHOS[id] || 0) && !window.__sinRetratos) return `retratos/${id}-${traje}.webp`;
     const p = personas()[id], ll = JSON.stringify([p.nombre, p.casco, p.piel, p.pelo, p.ojos, p.peinado, p.gafas, p.barba, p.trajes[traje % p.trajes.length]]); if (caras[ll]) return caras[ll];
     const k = new Corredor(id, 'patines', traje, p); for (let i = 0; i < 12; i++) k.mover({ v: 0, vol: 0 }, 0.05); k.g.rotation.y = 0.32; const u = mundo.retrato(k); k.soltar(); return (caras[ll] = u); }
@@ -81,7 +84,7 @@
   const PUESTO_VACIO = () => ({ vacio: true, g: new T.Group(), som: new T.Group(), mover() { }, soltar() { } });
   function inicio() {
     const antes = E.modo === 'inicio' && E.S ? E.S.ks.filter(k => !k.vacio) : []; if (antes.length) E.S.ks = []; fin(); mundo.ajustar(1); limpiarTaller(); E = { modo: 'inicio', t: 0 }; Sonido.tocar('menu'); const a = primero(), P = personas(), l = [a, ...Object.keys(VEH).filter(p => p !== a)].slice(0, 7), g = G.asientos[0];
-    armarCarrera(Motor.PISTAS[0], l.map((p, i) => ({ persona: p, vehiculo: i ? VEH[p] : (g && g.veh) || VEH[p] || 'carro', traje: i ? 0 : (g && g.traje) || 0, humano: null })), 99, 'normal', antes);
+    armarCarrera(Motor.PISTAS[0], l.map((p, i) => ({ persona: p, vehiculo: i ? VEH[p] : (g && g.veh) || VEH[p] || 'carro', traje: i || !g ? viste(p, VEH[p], 0) : g.traje || 0, humano: null })), 99, 'normal', antes);
     E.x.k.forEach((k, i) => { [k.p, k.d] = FILA[i]; k.v = 0; k.puesto = 9; k.llego = 0; }); E.x.k[0].puesto = 1; E.saluda = 1.6; colocar(0.05); pintarInicio(P[a]);
   }
   const SELLOS = { estrella: '<path d="m24 5 5.700 12.500 13.600 1.600-10.100 9.300 2.700 13.500L24 35.200l-11.900 6.700 2.700-13.500L4.700 19.100l13.600-1.600z" fill="#FFD21F"/>', mosqueton: '<path d="M17 8h11c7 0 10 5 9 11l-3 14c-1 6-6 9-11 8-6-1-9-5-9-10V13c0-3 1-5 3-5z" fill="none" stroke-width="11"/><path d="M17 8h11c7 0 10 5 9 11l-3 14c-1 6-6 9-11 8-6-1-9-5-9-10V13c0-3 1-5 3-5z" fill="none" stroke="#FF8A1C" stroke-width="5"/>', flor: '<g fill="#fff"><circle cx="24" cy="13" r="8"/><circle cx="35" cy="21" r="8"/><circle cx="31" cy="34" r="8"/><circle cx="17" cy="34" r="8"/><circle cx="13" cy="21" r="8"/></g><circle cx="24" cy="25" r="7" fill="#FFD21F"/>', gafas: '<g fill="#fff"><circle cx="13" cy="20" r="9"/><circle cx="35" cy="20" r="9"/></g><path d="M22 19h4"/><path d="M9 35c5-6 11-5 15-1 4-4 10-5 15 1-5 5-11 6-15 2-4 4-10 3-15-2z" fill="#5B5653"/>', huella: '<g fill="#7A3BE0"><path d="M24 23c7 0 12 7 11 13-1 5-6 5-11 5s-10 0-11-5c-1-6 4-13 11-13z"/><ellipse cx="9" cy="21" rx="4" ry="5.500"/><ellipse cx="18" cy="12" rx="4" ry="6"/><ellipse cx="30" cy="12" rx="4" ry="6"/><ellipse cx="39" cy="21" rx="4" ry="5.500"/></g>', rayo: '<path d="M28 4 9 28h12l-4 17 22-26H26z" fill="#FFD21F"/>', hueso: '<path d="M15 19h18c-2-7 8-9 9-3 6 2 4 9-1 9 5 1 6 8 0 9-2 6-11 4-9-3H15c2 7-7 9-9 3-6-1-5-8 0-9-5 0-7-7-1-9 1-6 12-4 10 3z" fill="#FFF6E0"/>' };
@@ -95,15 +98,15 @@
       <div class="ficha"><div class="f-nom"><i>${sello(P[a])}</i><b>${esc(P[a].nombre)}</b></div><span>${P[a].frase}</span><div class="f-super"><i class="cp" style="--c:${P[a].trajes[0][1]}">${img(a)}</i><p><small>Súper poder</small><b>${Motor.superDe(a)[0]}</b>${Motor.superDe(a)[1]}</p></div><div class="grupo f-veh" role="group" aria-label="En qué corre">${Object.entries(Motor.VEHICULOS).map(([k, v]) => `<button data-ve="${k}" aria-pressed="${k === ((G.asientos[0] || {}).veh || VEH[a] || 'carro')}">${v.nombre}</button>`).join('')}</div></div>
       <div class="elenco" role="group" aria-label="Corredores">${Object.keys(P).map(id => `<button data-c="${id}" aria-pressed="${id === a}" style="--c:${P[id].trajes[0][1]}">${img(id)}<span>${esc(P[id].nombre)}</span></button>`).join('')}<button class="mas" aria-label="Crear un corredor de la familia"><i>${I.gente}</i><span>Crear</span></button></div><span class="credito">Hecho por Naveris</span></div>`,
       { '[data-n]': b => { G.n = +b.dataset.n; guardar(); Sonido.son('toque'); const x = pantalla.querySelector('.elenco').scrollLeft; pintarInicio(); pantalla.querySelector('.elenco').scrollLeft = x; }, '.jugar': () => { Sonido.son('listo'); n === 1 ? aventura() : taller(n); }, '.b-libre': () => { Sonido.son('listo'); taller(1); }, '.b-turnos': () => { Sonido.son('listo'); taller(n, 'tur'); }, '.b-copa': b => { if (!copaAbierta(0)) return niega(b); Sonido.son('listo'); taller(n, 'copa'); }, '.b-ajustes': () => { Sonido.son('toque'); ajustes(); }, '.mas': () => { Sonido.son('toque'); familia(); },
-        '[data-ve]': b => { G.asientos = G.asientos.slice(); G.asientos[0] = { traje: 0, ...(G.asientos[0] || {}), persona: a, veh: b.dataset.ve }; guardar(); const x = pantalla.querySelector('.elenco').scrollLeft; inicio(); pantalla.querySelector('.elenco').scrollLeft = x; Sonido.son('toque'); }, '[data-c]': b => { const id = b.dataset.c, x = pantalla.querySelector('.elenco').scrollLeft; G.asientos = G.asientos.slice(); G.asientos[0] = { persona: id, veh: VEH[id] || 'carro', traje: 0, ayuda: G.asientos[0] ? G.asientos[0].ayuda : undefined }; guardar(); inicio(); pantalla.querySelector('.elenco').scrollLeft = x; Sonido.voz(id); } });
+        '[data-ve]': b => { G.asientos = G.asientos.slice(); G.asientos[0] = { ...(G.asientos[0] || {}), persona: a, veh: b.dataset.ve, traje: viste(a, b.dataset.ve, (G.asientos[0] || {}).traje) }; guardar(); const x = pantalla.querySelector('.elenco').scrollLeft; inicio(); pantalla.querySelector('.elenco').scrollLeft = x; Sonido.son('toque'); }, '[data-c]': b => { const id = b.dataset.c, x = pantalla.querySelector('.elenco').scrollLeft; G.asientos = G.asientos.slice(); G.asientos[0] = { persona: id, veh: VEH[id] || 'carro', traje: viste(id, VEH[id], 0), ayuda: G.asientos[0] ? G.asientos[0].ayuda : undefined }; guardar(); inicio(); pantalla.querySelector('.elenco').scrollLeft = x; Sonido.voz(id); } });
   }
   const fuerte = id => Motor.PERFILES[id] ? Motor.PERFILES[id].fuerte : 'Parejo en todo';
 
   // ---------- Taller: todos escogen a la vez ----------
   function limpiarTaller() { const S = mundo.taller; if (S.conf) S.conf.visible = false; S.regalo.visible = false; S.base.visible = true; for (const k of S.ks || []) k.soltar(); S.ks = []; if (S.podio) { S.e.remove(S.podio); mundo._soltar(S.podio); S.podio = null; } if (S.mimi) { S.mimi.soltar(); S.mimi = null; } }
   function taller(n, tipo) { const copa = tipo === true || tipo === 'copa', tur = tipo === 'tur', av = tipo === 'av';
-    fin(); limpiarTaller(); mundo.ajustar(n); Sonido.tocar('menu'); const ids = Object.keys(personas()), def = [['mimi', 'carro'], ['santi', 'moto'], ['kata', 'patines'], ['papa', 'carro']];
-    E = { modo: 'taller', n, t: 0, as: [], copa, tipo }; for (let i = 0; i < n; i++) { const g = G.asientos[i] || {}, a = { persona: ids.includes(g.persona) ? g.persona : def[i][0], veh: g.veh || def[i][1], traje: g.traje || 0, ayuda: g.ayuda === undefined ? true : !!g.ayuda, listo: false }; E.as.push(a); }
+    fin(); limpiarTaller(); mundo.ajustar(n); Sonido.tocar('menu'); const ids = Object.keys(personas()), def = [['mimi', 'moto'], ['santi', 'moto'], ['kata', 'patines'], ['papa', 'carro']];
+    E = { modo: 'taller', n, t: 0, as: [], copa, tipo }; for (let i = 0; i < n; i++) { const g = G.asientos[i] || {}, a = { persona: ids.includes(g.persona) ? g.persona : def[i][0], veh: g.veh || def[i][1], traje: g.persona ? g.traje || 0 : viste(def[i][0], def[i][1], 0), ayuda: g.ayuda === undefined ? true : !!g.ayuda, listo: false }; E.as.push(a); }
     for (let i = 0; i < n; i++) if (E.as.slice(0, i).some(b => b.persona === E.as[i].persona && b.traje === E.as[i].traje)) { const li = ids.find(q => !E.as.some(b => b.persona === q)); if (li) { E.as[i].persona = li; E.as[i].traje = 0; } }
     mundo.taller.ks = E.as.map(a => { const k = new Corredor(a.persona, a.veh, a.traje, personas()[a.persona]); mundo.taller.e.add(k.g); return k; }); pintarTaller();
   }
@@ -118,8 +121,8 @@
     if (E.n === 1) cajaAs.querySelector('.quien').style.cssText = 'left:max(90px,18%);right:max(90px,18%);top:calc(var(--at) + 16px)';
     if (E.n > 1) cajaAs.querySelectorAll('.quien').forEach(q => { q.style.maxWidth = '560px'; q.style.margin = '0 auto'; });
     cajaAs.querySelectorAll('section').forEach(s => { const i = +s.dataset.i; if (uno && i !== solo) return; const a = E.as[i], ids = Object.keys(personas()); const cambia = () => { a.listo = false; Sonido.abrir(); Sonido.son('toque'); mundo.taller.ks[i].armar(a.persona, a.veh, a.traje, personas()[a.persona]); pintarTaller(i); };
-      const mueve = d => { let k = ids.indexOf(a.persona), v = 0; do k = (k + d + ids.length) % ids.length; while (E.as.some((b, j) => j !== i && b.persona === ids[k]) && v++ < 20); a.persona = ids[k]; a.traje = 0; cambia(); Sonido.voz(a.persona); };
-      s.querySelectorAll('[data-cara]').forEach(b => b.onclick = () => { a.persona = b.dataset.cara; a.traje = 0; cambia(); Sonido.voz(a.persona); }); s.querySelector('.ant').onclick = () => mueve(-1); s.querySelector('.sig').onclick = () => mueve(1); s.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { a.veh = b.dataset.v; cambia(); }); const tr = s.querySelector('.traje'); if (tr) tr.onclick = () => { a.traje = (a.traje + 1) % personas()[a.persona].trajes.length; cambia(); };
+      const mueve = d => { let k = ids.indexOf(a.persona), v = 0; do k = (k + d + ids.length) % ids.length; while (E.as.some((b, j) => j !== i && b.persona === ids[k]) && v++ < 20); a.persona = ids[k]; a.traje = viste(a.persona, a.veh, 0); cambia(); Sonido.voz(a.persona); };
+      s.querySelectorAll('[data-cara]').forEach(b => b.onclick = () => { a.persona = b.dataset.cara; a.traje = viste(a.persona, a.veh, 0); cambia(); Sonido.voz(a.persona); }); s.querySelector('.ant').onclick = () => mueve(-1); s.querySelector('.sig').onclick = () => mueve(1); s.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { a.veh = b.dataset.v; a.traje = viste(a.persona, a.veh, a.traje); cambia(); }); const tr = s.querySelector('.traje'); if (tr) tr.onclick = () => { a.traje = (a.traje + 1) % personas()[a.persona].trajes.length; cambia(); };
       s.querySelector('.ayuda').onclick = () => { a.ayuda = !a.ayuda; Sonido.son('toque'); pintarTaller(i); };
       s.querySelector('.listo').onclick = () => { a.listo = !a.listo; Sonido.abrir(); Sonido.son('listo'); pintarTaller(i); if (E.as.every(q => q.listo)) { G.asientos = E.as.map(({ persona, veh, traje, ayuda }) => ({ persona, veh, traje, ayuda })); guardar(); const as = E.as; setTimeout(() => { if (E.modo === 'taller' && E.as === as && as.every(q => q.listo)) copa ? correr(Motor.PISTAS[0], as, { i: 0, puntos: {} }) : av ? aventura() : escogePista(as, tur); }, 420); } }; });
   }
@@ -166,7 +169,7 @@
       { '.b-atras': () => { Sonido.son('atras'); inicio(); }, '.b-cambia': () => { Sonido.son('toque'); taller(1, 'av'); }, '[data-niv]': b => irNivel(+b.dataset.niv), '.jugar': () => irNivel(va) });
     if (recien) Sonido.son('abre');
   }
-  function irNivel(i) { const N = NIVEL(i), a = primero(), g = G.asientos[0] || {}; Sonido.son('listo'); correr(N.def, [{ persona: a, veh: g.veh || VEH[a] || 'carro', traje: g.traje || 0, ayuda: g.ayuda === undefined ? true : !!g.ayuda }], null, { av: i, vueltas: N.vueltas, nivel: N.nivel }); }
+  function irNivel(i) { const N = NIVEL(i), a = primero(), g = G.asientos[0] || {}; Sonido.son('listo'); correr(N.def, [{ persona: a, veh: g.veh || VEH[a] || 'carro', traje: g.persona ? g.traje || 0 : viste(a, VEH[a], 0), ayuda: g.ayuda === undefined ? true : !!g.ayuda }], null, { av: i, vueltas: N.vueltas, nivel: N.nivel }); }
 
   // ---------- Por turnos: uno corre, los demás miran, y el iPad pasa de mano ----------
   function relevo(tur) {
@@ -188,7 +191,7 @@
     fin(); limpiarTaller(); poner(`<div class="cargando"><b>${esc(def.nombre)}</b><span>${copa ? `${copa.rev ? 'Copa Pipo' : 'Copa Mimi'}, carrera ${copa.i + 1} de ${Motor.PISTAS.length}` : ex.av !== undefined ? `Aventura, nivel ${ex.av + 1} de 10` : ex.tur ? `Turno de ${esc(personas()[as[0].persona].nombre)}` : 'Calentando motores'}</span></div>`); E = { modo: 'quieto' };
     setTimeout(() => {
       E = { modo: 'carrera', as, copa, ex, n: as.length, graba: [] }; mundo.ajustar(as.length); const riv = Object.keys(VEH).filter(p => !as.some(a => a.persona === p));
-      const lista = (ex.tur ? [] : riv.slice(0, (as.length > 2 ? 6 : 8) - as.length)).map((p, i) => ({ persona: p, vehiculo: VEH[p], humano: null, traje: 0 })); as.forEach((a, i) => lista.push({ persona: a.persona, vehiculo: a.veh, traje: a.traje, ayuda: a.ayuda, humano: i }));
+      const lista = (ex.tur ? [] : riv.slice(0, (as.length > 2 ? 6 : 8) - as.length)).map((p, i) => ({ persona: p, vehiculo: VEH[p], humano: null, traje: viste(p, VEH[p], 0) })); as.forEach((a, i) => lista.push({ persona: a.persona, vehiculo: a.veh, traje: a.traje, ayuda: a.ayuda, humano: i }));
       armarCarrera(def, lista, ex.vueltas || G.vueltas, ex.nivel || G.nivel); if (ex.tur) E.fan = fantasma(ex.tur); poner(''); asientosCarrera(); Sonido.motores(as.map(a => a.veh)); Sonido.tocar(def.tema); Sonido.ambiente(def.tema); $('#pausar').hidden = false; E.guia = as.map(() => ({ paso: G.visto ? 9 : 0, t: 0 }));
     }, 60);
   }
