@@ -181,3 +181,12 @@ input[type=text] { font: 700 20px/1 Kanit, sans-serif; border: 3px solid var(--t
 .f-veh button { padding: 9px 15px 7px; font-size: 16px; } .tabla .cp { width: 31px; height: 31px; } .elenco button { flex-basis: 80px; }
 .jugar { flex-shrink: 0; min-width: max-content; }
 @media (orientation: portrait) and (max-width: 560px) { .portada .jugar { min-width: 0; } .portada .jugar svg { display: none; } .elige .quien span { display: none !important; } .aventura .jugar { padding-left: 14px; padding-right: 14px; } }
+
+/* Pistas y copas por abrir */
+.pistas .cerrada .foto { filter: grayscale(1) brightness(.62); } .pistas .cerrada, .copa.cerrada, .otros .cerrada { background: #DDE1EE; }
+.pistas .cerrojo { position: absolute; left: 0; right: 0; top: 0; height: 178px; display: grid; place-items: center; } .pistas .cerrojo svg { position: static; width: 64px; height: 64px; background: #FFFFFF; border: 3px solid var(--tinta); border-radius: 50%; padding: 11px; }
+.pistas .cerrada em { color: var(--tinta); font-weight: 700; }
+.no { animation: niega .32s; } @keyframes niega { 25% { transform: translateX(-7px); } 60% { transform: translateX(6px); } }
+.abrio { display: flex; align-items: center; justify-content: center; gap: 14px; background: #FFD21F; border: 3px solid var(--tinta); border-radius: 18px; padding: 8px 16px; margin: 8px auto; width: max-content; max-width: 100%; text-align: left; } .abrio .foto { width: 84px; height: 56px; flex: none; border-radius: 10px; border: 3px solid var(--tinta); background: center / cover; } .abrio svg { width: 44px; height: 44px; flex: none; }
+.abrio span { display: grid; } .abrio small { font: 700 15px/1.1 Kanit, sans-serif; } .abrio b { font: italic 800 25px/1.05 Kanit, sans-serif; }
+@media (max-width: 1000px) { .pistas .cerrojo { height: 130px; } } @media (prefers-reduced-motion: reduce) { .no { animation: none; } }
