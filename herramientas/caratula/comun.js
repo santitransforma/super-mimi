@@ -1,0 +1,5 @@
+exports.P=['mimi','santi','kata','colibri'];
+exports.prep=async(a,w=1180,h=820)=>{await a.tam(w,h);await a.ir('?prueba');await a.js(`window.__mano=true;__j.G.visto=true;window.auto=(s,h=50)=>{const E=__j.E;for(let i=0;i<s*h;i++){if(E.ui&&E.x)E.ui.forEach(u=>{const k=E.x.k[u.k],q=E.S.P.en(k.p+14,0),f=E.S.P.en(k.p,0).k*k.v*0.255/k.e.giro,m=window.meta===undefined?Motor.lim(q.k*150,-3,3):window.meta,e=m-k.d;const w=e*0.4+f;u.dir=w>0.3?1:w<-0.3?-1:0;});__j.cuadro(1/h);if(__j.E!==E)break;}};1`);};
+exports.corre=async(a,p,n,t,v=['carro','moto','patines','moto'])=>{const A=JSON.stringify(exports.P.slice(0,n).map((x,i)=>({persona:x,veh:v[i],traje:0})));await a.js(`__j.correr(Motor.PISTAS[${p}],${A})`);for(let i=0;i<60;i++){await a.S(100);if(await a.js('__j.E.modo==="carrera"'))break;}await a.js(`auto(${t})`);};
+// coloca a la jugadora en un punto de la pista (fracción) para fotografiarlo
+exports.salta=async(a,f,s,d=0)=>{await a.js(`{const E=__j.E,k=E.x.k[E.ui[0].k],N=E.S.P.N;E.x.k.forEach((q,i)=>{q.p=N+N*${f}-(q===k?0:-6-i*3.2);q.vuelta=2;q.v=24;});k.d=${d};E.cd[0]=${d};}auto(${s})`);};

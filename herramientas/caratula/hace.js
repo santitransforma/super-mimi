@@ -1,0 +1,3 @@
+const fs=require('fs'),c=require('./comun');module.exports=async a=>{await c.prep(a,960,540);await a.js(`__j.correr(Motor.PISTAS[1],[{persona:'mimi',veh:'carro',traje:0}])`);for(let i=0;i<80;i++){await a.S(100);if(await a.js('__j.E.modo==="carrera"'))break;}
+for(const f of ['esc','letras','escena'])await a.js(fs.readFileSync(__dirname+'/'+f+'.js','utf8'));
+const W=+process.env.W,H=+process.env.H,N=+process.env.N,o=process.env.O;const u=await a.js(`(async()=>{await C.escena(${W}/${H});return C.tira(${W},${H},${N},${process.env.Q||.92})})()`);if(!u)return console.log('sin imagen');fs.writeFileSync(o,Buffer.from(u.split(',')[1],'base64'));console.log(o,await a.js('C.ms'),'ms');};
