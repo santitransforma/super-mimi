@@ -55,19 +55,20 @@
   const suaves = new WeakMap();
   function suave(g) { let s = suaves.get(g); if (s) return s; const p = g.attributes.position, n = g.attributes.normal, m = new Map(), k = i => Math.round(p.getX(i) * 500) + ',' + Math.round(p.getY(i) * 500) + ',' + Math.round(p.getZ(i) * 500), v = V(0, 0, 0), vistos = {}; for (let i = 0; i < p.count; i++) { const q = k(i); v.fromBufferAttribute(n, i); let a = m.get(q); if (!a) m.set(q, a = { s: V(0, 0, 0), l: [] }); if (!a.l.some(o => o.dot(v) > 0.96)) { a.l.push(v.clone()); a.s.add(v); } } const f = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { v.copy(m.get(k(i)).s); if (v.lengthSq() < 1e-6) v.fromBufferAttribute(n, i); v.normalize(); f[i * 3] = v.x; f[i * 3 + 1] = v.y; f[i * 3 + 2] = v.z; } s = new T.BufferAttribute(f, 3); suaves.set(g, s); return s; }
   class Lote {
-    constructor() { this.p = []; }
-    mas(g, color, pos = [0, 0, 0], rot = [0, 0, 0], esc = 1, contorno = true) {
+    constructor(clase) { this.p = []; this.clase = clase || null; this.auto = {}; }
+    mas(g, color, pos = [0, 0, 0], rot = [0, 0, 0], esc = 1, contorno = true, clase) {
       const e = Array.isArray(esc) ? esc : [esc, esc, esc]; const m = new T.Matrix4().compose(V(...pos), new T.Quaternion().setFromEuler(new T.Euler(...rot)), V(...e)); if (this.base) m.premultiply(this.base);
-      this.p.push({ g: plano(g), c: new T.Color(color), m, contorno }); return this;
+      this.p.push({ g: plano(g), c: new T.Color(color).convertSRGBToLinear(), m, contorno, base: this.base, k: Cine.CLASES[clase || this.clase || this.auto[color] || Cine.POR_COLOR[color] || 'plastico'] }); return this;
     }
     _une(lista, redondo) {
       let n = 0; for (const q of lista) n += q.g.attributes.position.count; const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3); let o = 0; const v = V(0, 0, 0), nm = new T.Matrix3();
       for (const q of lista) { const a = q.g.attributes.position, b = redondo ? suave(q.g) : q.g.attributes.normal; nm.getNormalMatrix(q.m); const voltea = q.m.determinant() < 0;
         for (let i = 0; i < a.count; i++) { const j = voltea ? (i % 3 === 1 ? i + 1 : i % 3 === 2 ? i - 1 : i) : i; v.fromBufferAttribute(a, j).applyMatrix4(q.m); P[o] = v.x; P[o + 1] = v.y; P[o + 2] = v.z; v.fromBufferAttribute(b, j).applyMatrix3(nm).normalize(); N[o] = v.x; N[o + 1] = v.y; N[o + 2] = v.z; C[o] = q.c.r; C[o + 1] = q.c.g; C[o + 2] = q.c.b; o += 3; } }
-      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('color', new T.BufferAttribute(C, 3)); return g;
+      const M = new Float32Array(n * 4), D = new Uint32Array(n); let w = 0; lista.forEach((q, j) => { const t = q.g.attributes.tinte, nv = q.g.attributes.position.count, vo = q.m.determinant() < 0; for (let i = 0; i < nv; i++, w++) { M.set(q.k, w * 4); D[w] = j; if (t) { const e = vo ? (i % 3 === 1 ? i + 1 : i % 3 === 2 ? i - 1 : i) : i, r = t.getX(e); if (r >= 0) { C[w * 3] = r; C[w * 3 + 1] = t.getY(e); C[w * 3 + 2] = t.getZ(e); } } } });
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('aMat', new T.BufferAttribute(M, 4)); g.setAttribute('aAo', new T.BufferAttribute(Cine.cercania(P, N, lista, D, q => q.base), 1)); return g;
     }
-    hacer(mat = toonV, conBorde = true) {
-      const m = new T.Mesh(this._une(this.p), mat); if (conBorde) { const l = this.p.filter(q => q.contorno); if (l.length) m.add(new T.Mesh(this._une(l, true), borde)); } return m;
+    hacer(mat = toonV) { // toonV y borde quedan como nombres: ahora todo va con materiales reales y sin contorno
+      const m = new T.Mesh(this._une(this.p), mat === toonV ? Cine.matFino : mat); m.castShadow = m.receiveShadow = true; return m;
     }
   }
 
@@ -76,7 +77,7 @@
 
   // ---------- Cabeza ----------
   function cabeza(p, tr) {
-    const L = new Lote(), casco = tr[6], piel = p.piel, animal = ['jaguar', 'colibri', 'delfin', 'condor', 'yorkie', 'zorro'].includes(p.casco), suelto = ['gorra', 'calvo', 'melena', 'yorkie', 'corto', 'zorro'].includes(p.casco);
+    const L = new Lote(), casco = tr[6], piel = p.piel, animal = ['jaguar', 'colibri', 'delfin', 'condor', 'yorkie', 'zorro'].includes(p.casco), suelto = ['gorra', 'calvo', 'melena', 'yorkie', 'corto', 'zorro'].includes(p.casco); L.auto = { [p.pelo]: 'pelo', [piel]: animal ? 'pelo' : 'piel', '#FFFFFF': 'ojo', [p.ojos]: 'ojo', '#17131F': 'ojo' };
     const perro = p.casco === 'yorkie' || p.casco === 'zorro'; L.mas(bola(0.4, 22, 18), piel, [0, 0, 0], [0, 0, 0], [1, 0.96, 0.94]);
     if (!animal) for (const s of [1, -1]) L.mas(bola(0.085, 10, 8), piel, [s * 0.39, -0.06, 0.0], [0, 0, 0], [0.6, 1, 0.8]);
     for (const s of [1, -1]) { // ojos grandes
@@ -232,7 +233,7 @@
     else q(estrella(), '#FFD21F', 0, 0, -0.04, [0, 0, 0], [1.35, 1.35, 1.6]);
   }
   function sello(p, tr, veh) { // figura sobre la trompa y placa con el nombre atrás, que es lo que más se ve corriendo
-    const L = new Lote(), g = new T.Group(), carro = veh === 'carro'; if (carro) { L.mas(cil(0.03, 0.05, 0.12, 10), '#AEB4C6', [0, 0.75, 1.02]); emblema(L, p.sello, 0.98, 1.02, 0.95); } const y = carro ? 0.93 : 0.80, z = carro ? -1.36 : -1.31, w = carro ? 0.66 : 0.44, h = w * 0.36;
+    const L = new Lote(), g = new T.Group(), carro = veh === 'carro'; if (carro && !(window.Escultura && p.casco === 'patin' && p.peinado === 'trenza')) { L.mas(cil(0.03, 0.05, 0.12, 10), '#AEB4C6', [0, 0.75, 1.02]); emblema(L, p.sello, 0.98, 1.02, 0.95); } const y = carro ? 0.93 : 0.80, z = carro ? -1.36 : -1.31, w = carro ? 0.66 : 0.44, h = w * 0.36;
     L.mas(bloque(w, h, 0.05, 0.03), '#FFFFFF', [0, y, z]).mas(caja(w * 0.94, h * 0.16, 0.055), tr[4], [0, y + h * 0.36, z], [0, 0, 0], 1, false); g.add(L.hacer()); const t = new T.Mesh(geo('placa' + veh, () => new T.PlaneGeometry(w * 0.92, h * 0.74)), new T.MeshBasicMaterial({ map: texto((p.letra || p.nombre).toUpperCase(), '#17153B', 256, 80, 74), transparent: true })); t.position.set(0, y - h * 0.09, z - 0.031); t.rotation.y = PI; g.add(t); return g;
   }
 
@@ -241,46 +242,48 @@
     armar(idPersona, vehiculo, traje, propio) {
       const p = this.p = propio || PERSONAS[idPersona], tr = this.tr = p.trajes[traje % p.trajes.length]; this.veh = vehiculo;
       while (this.i.children.length) this._tirar(this.i.children[0]); this.i.clear();
-      const c = tr[1], c2 = tr[2], L = new Lote();
+      const c = tr[1], c2 = tr[2], L = new Lote(), X = window.Escultura, fina = this.fina = !!X && p.casco === 'patin' && p.peinado === 'trenza';
       this.som = new T.Mesh(geo('sombra', () => new T.CircleGeometry(1, 24)), matSombra); this.som.rotation.x = -PI / 2; this.som.scale.set(...(vehiculo === 'carro' ? [1.0, 1.6, 1] : vehiculo === 'moto' ? [0.55, 1.45, 1] : [0.6, 0.7, 1])); this.som.renderOrder = 1; if (!this.som2) this.som2 = null;
       this.base = new T.Group(); this.i.add(this.base); this.ruedas = []; this.dirs = [];
-      const pon = (r, an, x, y, z, dir) => { const g = new T.Group(), w = rueda(r, an, tr[5]); g.add(w); g.position.set(x, y, z); this.base.add(g); this.ruedas.push(w); if (dir) this.dirs.push(g); };
-      if (vehiculo === 'carro') { this.base.add(carro(tr[4], tr[5])); for (const s of [1, -1]) { pon(0.30, 0.26, s * 0.74, 0.30, 0.92, true); pon(0.36, 0.34, s * 0.78, 0.36, -0.86); }
-        const v = this.timon = new Lote().mas(aro(0.19, 0.035, 18, 6), '#23242B').hacer(); v.position.set(0, 0.92, 0.28); this.base.add(v); this.escapes = [[0.30, 0.60, -1.5], [-0.30, 0.60, -1.5]]; }
+      const pon = (r, an, x, y, z, dir) => { const g = new T.Group(), w = fina && vehiculo === 'carro' ? X.rueda(r, an, tr[5]) : rueda(r, an, tr[5]); g.userData.y0 = y; g.userData.x0 = x; g.add(w); g.position.set(x, y, z); this.base.add(g); this.ruedas.push(w); if (dir) this.dirs.push(g); };
+      if (vehiculo === 'carro') { this.base.add(fina ? X.kart(tr[4], tr[5]) : carro(tr[4], tr[5])); if (fina) this.base.add(X.piernas(p)); for (const s of [1, -1]) { pon(0.30, 0.26, s * 0.74, 0.30, 0.92, true); pon(0.36, 0.34, s * 0.78, 0.36, -0.86); }
+        const v = this.timon = fina ? X.timon(tr[5]) : new Lote().mas(aro(0.19, 0.035, 18, 6), '#23242B').hacer(); v.position.set(0, 0.92, 0.28); this.base.add(v); this.escapes = [[0.30, 0.60, -1.5], [-0.30, 0.60, -1.5]]; }
       else if (vehiculo === 'moto') { this.base.add(moto(tr[4], tr[5])); pon(0.40, 0.20, 0, 0.40, 1.02, true); pon(0.42, 0.26, 0, 0.42, -0.88); this.escapes = [[0.27, 0.56, -0.92], [-0.27, 0.56, -0.92]]; }
       else { this.pies = [1, -1].map(() => { const b = patin(tr[4] === '#23242B' ? '#FFFFFF' : tr[4], tr[5]); this.base.add(b); return b; }); this.escapes = null; }
       // cuerpo
-      this.tronco = new Lote().mas(tubo(0.19, 0.165, 0.30, 16), c, [0, 0, 0], [0, 0, 0], [1.08, 1, 0.86]).mas(aro(0.176, 0.036, 18, 6), c2, [0, 0.07, 0], [PI / 2, 0, 0], [1.1, 0.88, 1], false); ropa(this.tronco, p, tr); this.tronco = this.tronco.hacer(); if (vehiculo !== 'patines') this.base.add(sello(p, tr, vehiculo)); this.base.add(this.tronco);
+      this.tronco = new Lote().mas(tubo(0.19, 0.165, 0.30, 16), c, [0, 0, 0], [0, 0, 0], [1.08, 1, 0.86]).mas(aro(0.176, 0.036, 18, 6), c2, [0, 0.07, 0], [PI / 2, 0, 0], [1.1, 0.88, 1], false); this.tronco.clase = 'tela'; ropa(this.tronco, p, tr); this.tronco = fina ? X.tronco(p, tr) : this.tronco.hacer(); if (vehiculo !== 'patines') this.base.add(sello(p, tr, vehiculo)); this.base.add(this.tronco);
       if (p.letra) { const tx = texto(p.letra, c2, 256, 128, 96); for (const s of p.sello === 'huella' ? [-1] : [1, -1]) { const m = new T.Mesh(geo('pecho' + s, () => new T.CylinderGeometry(0.190, 0.202, 0.17, 12, 1, true, (s > 0 ? 0 : PI) - 0.82, 1.64)), new T.MeshBasicMaterial({ map: tx, transparent: true })); m.position.y = 0.235; m.scale.set(1.09, 1, 0.92); this.tronco.add(m); } }
-      this.cab = cabeza(p, tr); this.base.add(this.cab);
-      const hueso = (r1, r2, l, col) => { const m = new Lote().mas(tubo(r1, r2, l, 10), col).hacer(); this.base.add(m); return m; };
-      this.m = [1, -1].map(s => { const o = { s, brazo: hueso(0.072, 0.062, LA, c), ante: s < 0 && p.sello === 'gafas' ? reloj(this.base, p) : hueso(0.058, 0.05, LA - 0.03, p.piel), mano: new Lote().mas(bola(0.075, 10, 8), p.mano || '#23242B').hacer() }; this.base.add(o.mano);
+      this.cab = fina ? X.cabeza(p, tr) : cabeza(p, tr); this.base.add(this.cab);
+      const hueso = (r1, r2, l, col) => { const m = new Lote(col === p.piel ? 'piel' : 'tela').mas(tubo(r1, r2, l, 10), col).hacer(); this.base.add(m); return m; };
+      this.m = [1, -1].map(s => { const o = fina ? { s, brazo: X.manga(c, c2), ante: X.antebrazo(p), mano: X.guante(s, c2) } : { s, brazo: hueso(0.072, 0.062, LA, c), ante: s < 0 && p.sello === 'gafas' ? reloj(this.base, p) : hueso(0.058, 0.05, LA - 0.03, p.piel), mano: new Lote().mas(bola(0.075, 10, 8), p.mano || '#23242B').hacer() }; if (fina) this.base.add(o.brazo, o.ante); this.base.add(o.mano);
         if (vehiculo !== 'carro') { o.muslo = hueso(0.105, 0.092, LP, p.pant ? p.pant : vehiculo === 'patines' || idPersona !== 'mimi' ? (c === '#FFD90F' ? c2 : '#23242B') : '#23242B'); o.pierna = hueso(p.pant ? 0.088 : 0.074, p.pant ? 0.076 : 0.066, LP - 0.03, p.pant || p.piel); if (vehiculo === 'moto') { o.bota = new Lote().mas(bola(1, 12, 8), '#FFFFFF', [0, -0.03, 0.05], [0, 0, 0], [0.095, 0.085, 0.18]).hacer(); this.base.add(o.bota); } } return o; });
-      this.trenza = []; if (p.peinado === 'trenza') { for (let i = 0; i < 6; i++) { const m = new Lote().mas(bola(1, 10, 8), i === 5 ? c2 === '#1A48C8' ? '#E0243A' : c2 : p.pelo, [0, 0, 0], [0, 0, 0], i === 5 ? [0.055, 0.045, 0.055] : [0.098 - i * 0.008, 0.085, 0.092 - i * 0.007]).hacer(); this.base.add(m); this.trenza.push(m); } const m = new Lote().mas(bola(1, 8, 6), p.pelo, [0, 0, 0], [0, 0, 0], [0.05, 0.08, 0.05]).hacer(); this.base.add(m); this.trenza.push(m); }
+      this.trenza = []; this.tz = null; if (fina) { this.tz = new X.Trenza(p, c2 === '#1A48C8' ? '#E0243A' : c2); this.tz.malla.castShadow = this.tz.malla.receiveShadow = true; this.base.add(this.tz.malla); } else if (p.peinado === 'trenza') { for (let i = 0; i < 6; i++) { const m = new Lote().mas(bola(1, 10, 8), i === 5 ? c2 === '#1A48C8' ? '#E0243A' : c2 : p.pelo, [0, 0, 0], [0, 0, 0], i === 5 ? [0.055, 0.045, 0.055] : [0.098 - i * 0.008, 0.085, 0.092 - i * 0.007]).hacer(); this.base.add(m); this.trenza.push(m); } const m = new Lote().mas(bola(1, 8, 6), p.pelo, [0, 0, 0], [0, 0, 0], [0.05, 0.08, 0.05]).hacer(); this.base.add(m); this.trenza.push(m); }
       // capa
-      const gc = this.gc = new T.PlaneGeometry(1, 1, 6, 8); this.capaN = gc.attributes.position.count; this.matCapa = new T.MeshLambertMaterial({ color: tr[3] || '#FFD21F', side: T.DoubleSide, emissive: tr[3] || '#FFD21F', emissiveIntensity: 0.28 }); this.capa = new T.Mesh(gc, this.matCapa); this.capa.frustumCulled = false; this.base.add(this.capa);
+      const gc = this.gc = new T.PlaneGeometry(1, 1, 6, 8); this.capaN = gc.attributes.position.count; this.matCapa = new T.MeshLambertMaterial({ color: tr[3] || '#FFD21F', side: T.DoubleSide, emissive: tr[3] || '#FFD21F', emissiveIntensity: 0.28 }); this.capa = new T.Mesh(gc, this.matCapa); this.capa.frustumCulled = false; this.capa.castShadow = true; this.base.add(this.capa); this.tela = null; if (fina && tr[3]) { this.tela = new X.Capa(tr[3]); this.tela.malla.castShadow = this.tela.malla.receiveShadow = true; this.base.add(this.tela.malla); }
       // turbo, chispas y estrellas del escudo
       this.llamas = [0, 1].map(() => { const g = new T.Group(), a = new T.Mesh(geo('ll', () => { const k = new T.ConeGeometry(0.15, 0.9, 10); k.rotateX(-PI / 2); k.translate(0, 0, -0.45); return k; }), matLlama), b = new T.Mesh(a.geometry, matLlama2); b.scale.set(0.55, 0.55, 0.62); b.position.z = 0.02; g.add(a, b); g.visible = false; this.base.add(g); return g; });
       this.chis = []; for (let i = 0; i < 8; i++) { const m = new T.Mesh(geo('chi', () => new T.OctahedronGeometry(0.075)), chispaM[0]); m.visible = false; this.base.add(m); this.chis.push(m); }
       this.estr = []; for (let i = 0; i < 5; i++) { const m = new T.Mesh(estrella(), matOro); m.visible = false; this.base.add(m); this.estr.push(m); }
-      this.talla = (vehiculo === 'patines' ? 1.14 : 1) * (p.talla || 1); this.i.scale.setScalar(this.talla);
+      this.talla = (vehiculo === 'patines' ? 1.14 : 1) * (p.talla || 1); this.i.scale.setScalar(this.talla); this.vy = 0; this.sy = 0; this.vAnt = 0; this.volAnt = 0; Cine.lineal(this.g);
     }
     soltar() { if (this.som.parent) this.som.parent.remove(this.som); if (this.g.parent) this.g.parent.remove(this.g); while (this.i.children.length) this._tirar(this.i.children[0]); }
-    _tirar(o) { this.i.remove(o); o.traverse(m => { if (m.isMesh && m.geometry && !Object.values(cache).includes(m.geometry)) m.geometry.dispose(); if (m.isMesh && (m.material === this.matCapa || (m.material && m.material.map && m.material.type === 'MeshBasicMaterial'))) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); }
+    _tirar(o) { this.i.remove(o); o.traverse(m => { if (m.isMesh && m.geometry && !Object.values(cache).includes(m.geometry)) m.geometry.dispose(); if (m.isMesh && (m.material === this.matCapa || m.material.userData.propio || (m.material && m.material.map && m.material.type === 'MeshBasicMaterial'))) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); }
     _h(m, a, b) { m.position.copy(a); m.quaternion.setFromUnitVectors(ARRIBA, V(0, 0, 0).subVectors(b, a).normalize()); }
     _codo(h, a, l, polo) { const d = V(0, 0, 0).subVectors(a, h); let L = d.length(); if (L > 2 * l - 0.004) { a.copy(h).addScaledVector(d, (2 * l - 0.004) / L); d.subVectors(a, h); L = 2 * l - 0.004; } d.divideScalar(L || 1); const n = Math.sqrt(Math.max(0, l * l - L * L / 4)); polo.addScaledVector(d, -polo.dot(d)).normalize(); return h.clone().addScaledVector(d, L / 2).addScaledVector(polo, n); }
 
     /* e: { v, vol (-1..1), turbo, capa, chispa 0-2, trompo, aire, fiesta, mira } */
     mover(e, dt) {
       this.t += dt; const t = this.t, s = Math.sin, c = Math.cos, veh = this.veh; this.vol += ((e.vol || 0) - this.vol) * Math.min(1, dt * 10); const vol = this.vol, v = e.v || 0, viento = Math.min(1, v / 20); this.fest += ((e.fiesta ? 1 : 0) - this.fest) * Math.min(1, dt * 6); const F = this.fest;
-      for (const w of this.ruedas) w.rotation.x += v * dt * 2.6; for (const d of this.dirs) d.rotation.y = vol * 0.42;
+      const dts = Math.max(dt, 1e-3), acel = Math.max(-1, Math.min(1, (v - this.vAnt) / dts / 26)), dVol = Math.max(-1, Math.min(1, (vol - this.volAnt) / dts / 9)); this.vAnt = v; this.volAnt = vol; for (const w of this.ruedas) w.rotation.x += v * dt * 2.6; for (const d of this.dirs) d.rotation.y = vol * 0.42;
       const tiembla = v > 1 ? s(t * 46) * 0.006 : s(t * 24) * 0.004;
-      // inclinación del conjunto
-      const roll = veh === 'carro' ? vol * 0.07 : -vol * (veh === 'moto' ? 0.46 : 0.30); this.base.rotation.z = roll; this.base.rotation.y = vol * (0.16 + 0.12 * (e.chispa || 0)); this.base.rotation.x = -(e.aire || 0) * 0.16 - (e.turbo ? 0.05 : 0); this.base.position.y = tiembla; if (e.truco) { const f = Math.min(1, e.truco / 0.55), q = f * f * (3 - 2 * f); this.base.rotation.y += q * PI * 2; this.base.rotation.z += s(f * PI) * 0.5; this.base.position.y += s(f * PI) * 0.35; }
+      // inclinación del conjunto; el resorte hunde el kart al caer, frenar o pasar por la vía
+      { const h = Math.min(dt, 0.04), golpe = (this.aireAnt || 0) !== 0 && !e.aire ? -2.4 : 0; this.aireAnt = e.aire || 0; this.vy += (-this.sy * 260 - this.vy * 13 + (Math.random() - 0.5) * 22 * viento) * h + golpe; this.sy = Math.max(-0.07, Math.min(0.07, this.sy + this.vy * h)); }
+      const roll = veh === 'carro' ? vol * 0.07 : -vol * (veh === 'moto' ? 0.46 : 0.30); this.base.rotation.z = roll; this.base.rotation.y = vol * (0.16 + 0.12 * (e.chispa || 0)); this.base.rotation.x = -(e.aire || 0) * 0.16 - (e.turbo ? 0.05 : 0); this.base.position.y = tiembla + (this.fina ? this.sy * 0.6 : 0); if (this.fina && veh === 'carro') this.base.rotation.x += -acel * 0.035; if (e.truco) { const f = Math.min(1, e.truco / 0.55), q = f * f * (3 - 2 * f); this.base.rotation.y += q * PI * 2; this.base.rotation.z += s(f * PI) * 0.5; this.base.position.y += s(f * PI) * 0.35; }
       let H, a; if (veh === 'carro') { H = V(0, 0.66, -0.36); a = 0.02; } else if (veh === 'moto') { H = V(0, 1.02, -0.36); a = 0.46 + (e.turbo ? 0.2 : 0); }
       else { const g = this.u; H = V(-this.lado * c(Math.min(g, 1) * PI) * 0.08 * viento, 0.92 - 0.14 * viento + 0.03 * s(t * 3) * (1 - viento), -0.12 * viento); a = 0.10 + 0.52 * viento; }
       a *= 1 - F; if (F > 0.01) H.y += Math.abs(s(t * 7)) * 0.07 * F;
       const S = V(H.x - vol * 0.05, H.y + 0.30 * c(a), H.z + 0.30 * s(a)); this._h(this.tronco, H, S); const cy = 0.53; const cab = V(S.x - vol * 0.05, S.y + cy * c(a * 0.45), S.z + 0.04 + cy * s(a * 0.45) * 0.6); this.cab.position.copy(cab);
+      if (this.fina) { const u = this.cab.userData; u.t -= dt; if (u.t < 0) { u.k += dt * 9; if (u.k >= 2) { u.k = 0; u.t = 1.4 + Math.random() * 3.2; } } const ci = u.k > 1 ? 2 - u.k : u.k, bas = Math.max(0, F * 0.08, viento * 0.03 + (e.turbo ? 0.10 : 0)), ce = bas + (1 - bas) * ci; if (ce !== u.ce) { u.ce = ce; u.cierra(ce); } u.mx += ((vol * 0.16 + (e.mira || 0) * 0.2 + s(t * 0.7) * 0.035 * (1 - viento)) - u.mx) * Math.min(1, dt * 9); u.ojos.material.map.offset.set(-u.mx * 0.6, 0.012); }
       this.cab.rotation.set((veh === 'carro' ? 0.02 : 0.05) - F * 0.12, vol * 0.28 + (e.mira || 0), -roll * 0.55 + (F ? s(t * 7) * 0.08 * F : 0));
       // piernas
       if (veh === 'patines') { this.u += dt / 0.42 * (0.25 + 0.75 * viento) * (v > 0.5 ? 1 : 0); if (this.u >= 1) { this.u = 0; this.lado *= -1; } }
@@ -293,14 +296,15 @@
         const hom = V(S.x + sd * 0.19, S.y - 0.035, S.z); let mano;
         if (veh === 'carro') mano = V(sd * 0.175 * c(vol * 0.9), 0.93 + sd * -s(vol * 0.9) * 0.15, 0.24); else if (veh === 'moto') mano = V(sd * 0.40, 1.10, 0.54 - sd * vol * 0.10); else { const r = (sd === this.lado ? -1 : 1) * c(Math.min(this.u, 1) * PI) * viento; mano = V(S.x + sd * 0.26, S.y - 0.28 + Math.abs(r) * 0.10, S.z + r * 0.38 + 0.04); }
         mano.lerp(V(S.x + sd * (0.40 + 0.04 * s(t * 9 + sd)), S.y + 0.30, S.z + 0.06), F); if (e.trompo) mano.set(S.x + sd * 0.42, S.y + 0.22, S.z);
-        const co = this._codo(hom, mano, LA, V(sd * 0.8, F > 0.5 ? -0.2 : -0.55, -0.35)); this._h(o.brazo, hom, co); this._h(o.ante, co, mano); o.mano.position.copy(mano);
+        const co = this._codo(hom, mano, LA, V(sd * 0.8, F > 0.5 ? -0.2 : -0.55, -0.35)); this._h(o.brazo, hom, co); this._h(o.ante, co, mano); o.mano.position.copy(mano); if (this.fina) { const y = V(0, 0, 0).subVectors(mano, co).normalize(), eje = veh === 'carro' && F < 0.5 ? V(sd * -s(vol * 0.9) * 1, 0.66 * c(vol * 0.9), 0.75 * c(vol * 0.9)) : veh === 'moto' ? V(sd, 0.1, 0) : V(1, 0, 0); if (veh === 'carro' && F < 0.5) eje.multiplyScalar(-1); let x = eje.addScaledVector(y, -eje.dot(y)).normalize(), z = V(0, 0, 0).crossVectors(x, y); if (z.z < 0 && veh === 'carro' && F < 0.5) { x.multiplyScalar(-1); z.multiplyScalar(-1); } o.mano.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z)); }
       });
       if (this.timon) { this.timon.rotation.set(-0.85, 0, vol * 0.9); }
+      if (this.tz) { const me = []; for (let i = 0; i < 9; i++) { const u = i * 0.078, on = s(t * (4 + 6 * viento) - i * 0.7) * 0.016 * (i + 1) * (0.3 + viento), g = Math.min(1, i / 2.4); const q0 = V(0.115 + 0.150 * g, -0.225 - u * 0.95, -0.355 + 0.245 * g), q1 = V(0.115 + on * 1.3, -0.225 - u * 0.30 + on, -0.365 - u * 0.92); me.push(q0.lerp(q1, viento * 0.92)); } const cq = this.cab.quaternion; me.forEach(m => m.applyQuaternion(cq).add(cab)); this.tz.mover(me, dt, V(-dVol * 26 - vol * 7 * viento, (this.sy * -120) + (e.aire || 0) * -14, -acel * 10)); }
       // trenza al viento: cae por el hombro quieta, vuela atrás en carrera
       this.trenza.forEach((m, i) => { const u = i * 0.115, o = s(t * (4 + 6 * viento) - i * 0.8) * 0.02 * (i + 1) * (0.3 + viento), qx = 0.20 + 0.10 * Math.min(1, i / 2), q0 = V(qx + 0.05, -0.26 - u * 0.92, -0.20 + 0.16 * Math.min(1, i / 2.2)), q1 = V(0.10 + o, -0.18 - u * 0.24, -0.38 - u * 0.95); m.position.copy(cab).add(q0.lerp(q1, viento)); m.position.x -= vol * 0.02 * i; });
       // capa: roja de Mimi, dorada cuando protege
-      const poder = e.capa > 0, ver = poder || !!this.tr[3]; this.capa.visible = ver;
-      if (ver) { this.matCapa.color.set(poder ? '#FFC814' : this.tr[3]); this.matCapa.emissive.copy(this.matCapa.color); const pos = this.gc.attributes.position, lar = poder ? 1.55 : 1.25, an = poder ? 1.25 : 1.0, sube = veh === 'carro' ? 0.42 : veh === 'moto' ? 0.16 : 0; let q = 0;
+      const poder = e.capa > 0, tela = this.tela && !poder, ver = (poder || !!this.tr[3]) && !tela; this.capa.visible = ver; if (this.tela) { this.tela.malla.visible = !!tela; if (tela) this.tela.mover(u => V(S.x + u * 0.34, S.y + 0.035 - Math.abs(u) * 0.09, S.z - 0.130 + Math.abs(u) * 0.10), dt, { v, vol, veh, ax: -dVol, ay: this.sy * -14 }); else this.tela.listo = false; }
+      if (ver) { this.matCapa.color.set(poder ? '#FFC814' : this.tr[3]).convertSRGBToLinear(); this.matCapa.emissive.copy(this.matCapa.color); const pos = this.gc.attributes.position, lar = poder ? 1.55 : 1.25, an = poder ? 1.25 : 1.0, sube = veh === 'carro' ? 0.42 : veh === 'moto' ? 0.16 : 0; let q = 0;
         for (let i = 0; i <= 8; i++) for (let k = 0; k <= 6; k++, q++) { const f = i / 8, x = (k / 6 - 0.5), w = (0.34 + (an - 0.34) * f), baja = f * lar, on = s(t * (5 + 8 * viento) - f * 5 + x * 2.4) * 0.09 * f * (0.3 + viento), lev = 0.12 + 0.80 * viento; pos.setXYZ(q, S.x + x * w - vol * 0.12 * f, S.y + 0.03 - baja * (1 - lev * 0.92) + on + sube * viento * Math.min(1, f * 1.6), S.z - 0.17 - baja * lev * 0.93 - Math.abs(x) * -0.12 - 0.06 * f + on * 0.4); }
         pos.needsUpdate = true; this.gc.computeVertexNormals(); }
       this.estr.forEach((m, i) => { m.visible = poder; if (poder) { const an = t * 3 + i / 5 * PI * 2; m.position.set(c(an) * 1.15, 1.05 + s(an * 2) * 0.14, s(an) * 1.25); m.rotation.y = -an; } });
