@@ -95,7 +95,7 @@
     moto:    { nombre: 'Moto',    nota: 'La que mejor gira',             vmax: 27.3, acel: 14, giro: 0.33,  peso: 0.9, arrastre: 1.1, derrape: 1.1 },
     patines: { nombre: 'Patines', nota: 'Los mejores a rueda y en turbo', vmax: 26.4, acel: 16, giro: 0.33,  peso: 0.7, arrastre: 1.7, derrape: 1.35 }
   };
-  const NIVELES = { facil: { ia: 0.875, nombre: 'Suave' }, normal: { ia: 0.915, nombre: 'Normal' }, duro: { ia: 0.965, nombre: 'Difícil' } };
+  const NIVELES = { facil: { ia: 0.875, nombre: 'Suave' }, normal: { ia: 0.915, nombre: 'Normal' }, duro: { ia: 0.971, nombre: 'Difícil' } };
 
   function suma(veh, persona) { const v = VEHICULOS[veh], f = PERFILES[persona] || {}, e = Object.assign({}, v); for (const c of ['vmax', 'acel', 'giro', 'peso', 'arrastre', 'derrape']) e[c] = v[c] * (f[c] || 1); for (const c of ['aguante', 'orilla', 'salto']) if (f[c]) e[c] = f[c]; return e; }
 
@@ -108,7 +108,7 @@
       this.k = op.corredores.map((c, i) => ({
         i, persona: c.persona, vehiculo: c.vehiculo, e: suma(c.vehiculo, c.persona), humano: c.humano === undefined ? null : c.humano, ayuda: !!c.ayuda,
         p: -7 - Math.floor(i / 2) * 5.5 - (i % 2) * 2, d: i % 2 ? -2.6 : 2.6, v: 0, psi: 0, dir: 0, vol: 0, y: 0, vy: 0, giro: 0, turbo: 0, capa: 0, trompo: 0, truco: 0, lento: 0, carga: 0, nivelCarga: 0, rueda: 0,
-        objeto: null, usar: 0, puesto: i + 1, vuelta: 1, llego: null, mejor: null, marca: 0, linea: (this.rnd() - 0.5) * 3, ritmo: 1 + (this.rnd() - 0.5) * 0.03 - i * 0.004, choque: 0, inmune: 0, choques: 0, fuera: false, est: 0, estT: 0, desliza: 0, iman: 0, pipo: 0
+        objeto: null, usar: 0, puesto: i + 1, vuelta: 1, llego: null, mejor: null, marca: 0, linea: (this.rnd() - 0.5) * 3, ritmo: 1 + (this.rnd() - 0.5) * 0.03 - i * 0.004, choque: 0, inmune: 0, choques: 0, fuera: false, est: 0, estT: 0, desliza: 0, iman: 0, pipo: 0, gv: 0, mt: 0, vp: 0, vd: 0
       }));
       this.cajas = []; for (const s of this.pista.cajasS) for (const d of [-4.2, -1.4, 1.4, 4.2]) this.cajas.push({ s, d, t: 0 });
       this.fijos = this.pista.fijosS.map(c => Object.assign({ t: 0 }, c)); this.estrellas = this.pista.estrellasS.map(c => Object.assign({ t: 0 }, c)); this.globos = []; this.oido = {}; this.solo = this.k.length === 1;
@@ -165,7 +165,7 @@
       let tope = e.vmax; if (k.humano === null) tope *= this.ia * k.ritmo * (k.goma || 1); else if (this.humanos > 1 && k.puesto > 1) tope *= 1 + Math.min(0.045, (this.primero - k.p) * 0.0008);
       if (k.turbo > 0) tope *= 1.34; if (k.capa > 0) tope *= 1.07; if (k.iman > 0) tope *= 1.15; if (k.pipo > 0) tope *= 1.26; tope *= 1 + 0.0035 * k.est; tope *= 1 + 0.045 * e.arrastre * k.rueda; if (hierba && k.capa <= 0 && k.pipo <= 0) tope *= (k.turbo > 0 ? 0.82 : 0.62) * (e.orilla || 1); if (k.llego !== null) tope *= 0.55; if (k.trompo > 0) tope *= 0.3; if (k.lento > 0) tope *= 0.6;
       k.v += (k.v < tope ? e.acel * (k.turbo > 0 ? 2.2 : 1) * (1 - 0.6 * k.v / tope) : -(k.v - tope) * 2.4) * dt;
-      const dir = k.trompo > 0 ? 0 : k.desliza > 0 && !volar ? k.dir * 0.35 + Math.sin(k.desliza * 11) * 0.5 : k.dir; k.vol += (dir - k.vol) * Math.min(1, dt * 9);
+      const dir = k.trompo > 0 ? 0 : k.desliza > 0 && !volar ? k.dir * 0.35 + Math.sin(k.desliza * 11) * 0.5 : k.dir; { const w = 15; k.gv += ((dir - k.vol) * w * w - 2 * 0.92 * w * k.gv) * dt; k.vol += k.gv * dt; } // el giro entra y sale con curva, como una mano de verdad
       // en la curva el vehículo se abre: hay que sostener el giro
       const fuerza = lim(q.k * k.v * 0.255, -0.29, 0.29) * (k.ayuda ? 0.35 : 1);
       const meta = k.vol * e.giro * (0.5 + 0.5 * Math.min(1, k.v / 16)) - (volar ? 0 : fuerza) - (k.ayuda && !volar ? lim(k.d * 0.06, -0.22, 0.22) * (1 - Math.abs(k.vol)) : 0); k.psi += (meta - k.psi) * Math.min(1, dt * (volar ? 1.5 : 6));
@@ -173,8 +173,9 @@
       const cerrada = q.k * k.vol > 0.0042 && Math.abs(k.vol) > 0.55 && k.v > 14 && !hierba;
       if (cerrada && !volar) { k.carga += dt * e.derrape; const n = k.carga > 1.7 ? 2 : k.carga > 0.75 ? 1 : 0; if (n > k.nivelCarga) this.ev('chispa', k, { n }); k.nivelCarga = n; }
       else if (k.carga > 0 && (Math.abs(k.vol) < 0.35 || k.trompo > 0 || hierba)) { if (k.nivelCarga && k.trompo <= 0 && !hierba) { k.turbo = Math.max(k.turbo, k.nivelCarga === 2 ? 1.25 : 0.7); this.ev('miniturbo', k, { n: k.nivelCarga }); } k.carga = 0; k.nivelCarga = 0; }
-      const antes = k.p, ds = k.v * Math.cos(k.psi) / Math.max(0.35, 1 - q.k * k.d) * dt; k.p += ds; k.d += k.v * Math.sin(k.psi) * dt;
-      const m = this.pista.muro(k.p, Math.sign(k.d) || 1) - 0.95; if (Math.abs(k.d) > m) { k.d = lim(k.d, -m, m); if (Math.abs(k.psi) > 0.1 && k.choque <= 0) { this.ev('muro', k); k.choque = 0.5; k.v *= 0.86; } k.psi *= 0.3; }
+      const antes = k.p, dAnt = k.d, ds = k.v * Math.cos(k.psi) / Math.max(0.35, 1 - q.k * k.d) * dt; k.p += ds; k.d += k.v * Math.sin(k.psi) * dt;
+      const m = this.pista.muro(k.p, Math.sign(k.d) || 1) - 0.95; if (Math.abs(k.d) > m) { k.d = lim(k.d, -m, m); if (Math.abs(k.psi) > 0.1 && k.choque <= 0) { this.ev('muro', k); k.choque = 0.5; k.v *= 0.86; } if (k.psi * k.d > 0) k.psi *= Math.exp(-28 * dt); }
+      k.vp = ds / dt; k.vd = (k.d - dAnt) / dt; // lo que avanza y lo que se corre de lado: sirve para dibujar entre paso y paso
       // rampas, flechas de turbo y vuelo
       const N = this.pista.N, cruza = s => { const a = mod(antes - s, N), b = mod(k.p - s, N); return a > N / 2 && b < N / 2 && k.p > 0; };
       for (const s of this.pista.rampasS) if (Math.abs(k.d) < 3.1 && k.y < 0.05 && cruza(s + 3)) { k.vy = (6.6 + k.v * 0.05) * (e.salto || 1); k.y = 1.0; k.truco = 0; this.ev('salto', k); }
@@ -197,7 +198,7 @@
       if (k.y > 0.8 && k.vy < 1 && !k.truco && this.rnd() < 0.05) this.truco(k.i);
       for (const o of this.k) { const h = o.p - k.p; if (o !== k && h > 0 && h < 7 && Math.abs(o.d - k.d) < 1.7 && o.v < k.v + 0.4) meta = o.d + (k.d > o.d ? 2.9 : -2.9); }
       if (!k.objeto) for (const c of this.cajas) if (c.t <= 0) { const h = mod(c.s - k.p, P.N); if (h < 24 && Math.abs(c.d - k.d) < 2.6) { meta = c.d; break; } }
-      meta = lim(meta, -4.9, 4.9); const e = meta - k.d, f = a.k * k.v * 0.255 / k.e.giro; k.dir = lim(e * 0.45 + f, -1, 1);
+      meta = lim(meta, -4.9, 4.9); const e = meta - k.d, f = a.k * k.v * 0.255 / k.e.giro; k.dir = lim(e * 0.45 + f, -1, 1); k.mt += (k.dir - k.mt) * Math.min(1, dt * 18); k.dir = k.mt; // los rivales tampoco dan volantazos
       // los rivales se acomodan un poco al jugador que va mejor
       const h = this.k.filter(o => o.humano !== null && o.llego === null).sort((x, y) => y.p - x.p)[0]; let g = 1;
       if (h) { const dif = k.p - h.p; if (dif > 18) g = 1 - Math.min(0.10, (dif - 18) * 0.0022); else if (dif < -14) g = 1 + Math.min(0.075, (-dif - 14) * 0.0018); } k.goma = g;
@@ -208,7 +209,7 @@
       const A = this.k; for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) {
         const a = A[i], b = A[j], dp = b.p - a.p, dd = b.d - a.d; if (Math.abs(dp) > 2.5 || Math.abs(dd) > 1.6 || Math.abs(a.y - b.y) > 1) continue;
         const wa = b.e.peso / (a.e.peso + b.e.peso), wb = 1 - wa, mete = 1.6 - Math.abs(dd), s = dd >= 0 ? 1 : -1;
-        if (Math.abs(dd) > 0.55 || Math.abs(dp) < 1.3) { a.d -= s * mete * wa * 0.35; b.d += s * mete * wb * 0.35; }
+        if (Math.abs(dd) > 0.55 || Math.abs(dp) < 1.3) { a.d -= s * mete * wa * 0.24; b.d += s * mete * wb * 0.24; }
         else { const at = dp > 0 ? a : b, ad = dp > 0 ? b : a; if (at.v > ad.v) { const dv = at.v - ad.v; at.v -= dv * 0.7; ad.v += dv * 0.3; } }
         for (const k of [a, b]) if (k.choque <= 0) { k.choque = 0.45; this.ev('roce', k); }
         if (a.capa > 0 && b.capa <= 0) this.golpe(b, 'capa', a.i); else if (b.capa > 0 && a.capa <= 0) this.golpe(a, 'capa', b.i);

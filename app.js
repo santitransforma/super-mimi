@@ -256,31 +256,44 @@
     E.x.k.forEach((k, i) => { const q = E.S.P.en(k.p, 0); E.puntos[i].setAttribute('cx', q.x.toFixed(1)); E.puntos[i].setAttribute('cy', q.z.toFixed(1)); });
   }
 
+  /* Lo que se ve: el motor va a pasos fijos; aquí se completa el pedacito que falta para la pantalla
+     y los empujones de lado se reparten en un instante, con un muelle, para que nadie salte de sitio. */
+  function dibujo(k, dt) {
+    const a = E.modo === 'carrera' ? E.ac || 0 : 0, p = k.p + k.vp * a, d = k.d + k.vd * a, y = k.y > 0 ? Math.max(0, k.y + k.vy * a) : 0; let o = k.ve;
+    if (!o || !dt || dt > 0.5 || Math.abs(d - o.d) > 2.5) o = k.ve = { p, d, y, psi: k.psi, vd: k.vd, vf: k.vd, vg: 0, q: S0(k) };
+    else { let r = Math.min(dt, 0.1); o.p = p; o.y = y; while (r > 1e-6) { const h = Math.min(r, 1 / 90); o.vf += (k.vd - o.vf) * Math.min(1, h * 16); o.vd += ((d - o.d) * 676 + (o.vf - o.vd) * 47) * h; o.d += o.vd * h; o.vg += ((k.psi - o.psi) * 324 - o.vg * 27) * h; o.psi += o.vg * h; r -= h; } }
+    o.q = S0(k); return o;
+  }
+  const S0 = k => lim(E.S.P.en(k.p + 3, 0).k * k.v * 0.255 / 0.29, -1, 1);
+
   function colocar(dt) {
     const S = E.S, x = E.x; x.k.forEach((k, i) => {
-      const c = S.ks[i], giro = k.psi + (k.trompo > 0 ? (0.95 - k.trompo) / 0.95 * PI * 4 : 0); mundo.poner(S.P, c.g, k.p, k.d, k.y, giro); c.som.position.y = 0; if (!c.som.parent) { S.e.add(c.som); } mundo.poner(S.P, c.som, k.p, k.d, 0.07, k.psi); c.som.rotateX(-PI / 2);
-      if (dt) c.mover({ v: k.v, vol: k.vol, turbo: k.turbo, capa: k.capa, chispa: k.nivelCarga, trompo: k.trompo > 0, truco: k.truco, aire: k.y > 0.1 ? lim(k.vy * 0.2, -1, 1) : 0, fiesta: k.llego !== null && k.puesto <= 3, mira: 0 }, dt);
+      const o = dibujo(k, dt), du = 0.95 * (k.e.aguante || 1), f = k.trompo > 0 ? 1 - Math.min(1, k.trompo / du) : 0, c = S.ks[i], giro = o.psi + (k.trompo > 0 ? (1 - (1 - f) * (1 - f)) * PI * 4 : 0); mundo.poner(S.P, c.g, o.p, o.d, o.y, giro); c.som.position.y = 0; if (!c.som.parent) { S.e.add(c.som); } mundo.poner(S.P, c.som, o.p, o.d, 0.07, o.psi); c.som.rotateX(-PI / 2);
+      if (dt) c.mover({ v: k.v, vol: k.vol, dir: k.trompo > 0 ? 0 : k.dir, curva: k.y > 0.1 ? 0 : o.q, turbo: k.turbo, capa: k.capa, chispa: k.nivelCarga, trompo: k.trompo > 0, truco: k.truco, aire: k.y > 0.1 ? lim(k.vy * 0.2, -1, 1) : 0, fiesta: k.llego !== null && k.puesto <= 3, mira: 0 }, dt);
     });
     x.cajas.forEach((c, i) => { const m = S.cajas[i]; m.visible = c.t <= 0; m.rotation.y = mundo.t * 1.8 + i; m.position.y = m.userData.y + Math.sin(mundo.t * 3 + i) * 0.12; const q = c.t > 0 ? 0 : 1; m.scale.setScalar(q || 1); });
     S.conos.forEach((m, i) => { const c = x.conos[i]; m.visible = !!c; if (c) mundo.poner(S.P, m, c.p, c.d, 0); }); S.ruedas.forEach((m, i) => { const c = x.ruedas[i]; m.visible = !!c; if (c) { mundo.poner(S.P, m, c.p, c.d, 0.62); m.children[0].rotation.x = c.t * 16; } });
     if (S.moverPeligros) S.moverPeligros(x, mundo);
     S.fij.forEach((m, i) => { m.visible = x.fijos[i].t <= 0; });
     x.estrellas.forEach((c, i) => { const g = S.guia; if (c.t > 0) g.scale.setScalar(0); else { g.scale.setScalar(1); let s = c.s, d = c.d; mundo.poner(S.P, g, s, d, c.y + 0.95 + Math.sin(mundo.t * 3 + i) * 0.08, mundo.t * 2.6 + i * 0.4); } g.updateMatrix(); S.est.setMatrixAt(i, g.matrix); }); S.est.instanceMatrix.needsUpdate = true;
-    S.globos.forEach((m, i) => { const g = x.globos[i]; m.visible = !!g; if (g) { const k = x.k[g.k]; mundo.poner(S.P, m, k.p, k.d, k.y + 1.2 + 13 * Math.pow(Math.max(0, 1 - g.t / 1.25), 1.6)); } });
-    for (const [l, c, f] of [[S.imanes, 'iman', k => [2.4, 1.3 + Math.sin(mundo.t * 9) * 0.12]], [S.pipos, 'pipo', k => [4.3, Math.abs(Math.sin(mundo.t * 13)) * 0.45]]]) { let n = 0; for (const k of x.k) if (k[c] > 0 && n < l.length) { const [ad, al] = f(k); l[n].visible = true; mundo.poner(S.P, l[n++], k.p + ad, k.d, k.y + al, k.psi); } while (n < l.length) l[n++].visible = false; }
+    S.globos.forEach((m, i) => { const g = x.globos[i]; m.visible = !!g; if (g) { const k = x.k[g.k]; mundo.poner(S.P, m, k.ve.p, k.ve.d, k.ve.y + 1.2 + 13 * Math.pow(Math.max(0, 1 - g.t / 1.25), 1.6)); } });
+    for (const [l, c, f] of [[S.imanes, 'iman', k => [2.4, 1.3 + Math.sin(mundo.t * 9) * 0.12]], [S.pipos, 'pipo', k => [4.3, Math.abs(Math.sin(mundo.t * 13)) * 0.45]]]) { let n = 0; for (const k of x.k) if (k[c] > 0 && n < l.length) { const [ad, al] = f(k); l[n].visible = true; mundo.poner(S.P, l[n++], k.ve.p + ad, k.ve.d, k.ve.y + al, k.ve.psi); } while (n < l.length) l[n++].visible = false; }
     if (dt && E.ex && E.ex.tur) moverFantasma(dt);
   }
   const lim = Motor.lim, CALMA = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function camara(i, r, dt) {
-    const u = E.ui[i], k = E.x.k[u.k], P = E.S.P, c = cam[i], as = r.w / r.h, S = E.S; if (E.cd[i] === undefined || dt > 0.5) E.cd[i] = k.d; E.cd[i] += (k.d - E.cd[i]) * Math.min(1, dt * 7); u.fov = u.fov || 62;
-    const t = E.x.t, intro = CALMA ? 0 : lim((-t - 1.3) / 2.1, 0, 1), fin = k.llego !== null ? Math.min(1, (u.finT = (u.finT || 0) + dt) / 1.6) : 0, atras = 7.6 - 0.9 * (k.turbo > 0 ? 1 : 0);
-    const q = P.en(k.p - atras, E.cd[i] * 0.86), z = P.en(k.p + 9, E.cd[i] * 0.80), yo = P.en(k.p, k.d); const pos = V(q.x, Math.max(q.y, yo.y - 0.4) + 3.5 + k.y * 0.45, q.z), mira = V(z.x, z.y * 0.6 + yo.y * 0.4 + 1.15 + k.y * 0.4, z.z);
+    const u = E.ui[i], k = E.x.k[u.k], P = E.S.P, c = cam[i], as = r.w / r.h, S = E.S, o9 = k.ve || dibujo(k, 0), kp = o9.p, kd = o9.d, ky = o9.y; if (E.cd[i] === undefined || dt > 0.5) { E.cd[i] = kd; u.cv = null; } u.fov = u.fov || 62;
+    // la cámara va detrás como quien graba: alcanza con calma, se queda un poco atrás al acelerar y mira hacia la curva
+    const cv = u.cv || (u.cv = { d: 0, tu: 0, y: ky, v: k.v, q: 0, r: 0 }), ha = (n, m, w) => { cv[n] += (m - cv[n]) * (1 - Math.exp(-dt * w)); return cv[n]; };
+    { let r = Math.min(dt, 0.1); while (r > 1e-6) { const h = Math.min(r, 1 / 90); cv.d += ((kd - E.cd[i]) * 72 - cv.d * 15.5) * h; E.cd[i] += cv.d * h; r -= h; } } ha('tu', k.turbo > 0 ? 1 : 0, 4.5); ha('y', ky, 9); ha('v', k.v, 2.2); ha('q', k.trompo > 0 ? 0 : o9.q, 3.2); ha('r', k.trompo > 0 ? 0 : k.vol * 0.6 + o9.q * 0.4, 4);
+    const t = E.x.t, intro = CALMA ? 0 : lim((-t - 1.3) / 2.1, 0, 1), fin = k.llego !== null ? Math.min(1, (u.finT = (u.finT || 0) + dt) / 1.6) : 0, atras = 7.6 - 0.9 * cv.tu + (CALMA ? 0 : lim((k.v - cv.v) * 0.10, -0.7, 1.0));
+    const q = P.en(kp - atras, E.cd[i] * 0.86), z = P.en(kp + 9, E.cd[i] * 0.80 + (CALMA ? 0 : cv.q * 0.9)), yo = P.en(kp, kd); const pos = V(q.x, Math.max(q.y, yo.y - 0.4) + 3.5 + cv.y * 0.45, q.z), mira = V(z.x, z.y * 0.6 + yo.y * 0.4 + 1.15 + cv.y * 0.4, z.z);
     const giro = (a, r2, h) => V(yo.x + (yo.tx * Math.cos(a) + yo.lx * Math.sin(a)) * r2, yo.y + h, yo.z + (yo.tz * Math.cos(a) + yo.lz * Math.sin(a)) * r2), cara = V(yo.x, yo.y + 1.15, yo.z);
     if (intro > 0) { const f = intro * intro * (3 - 2 * intro), o = giro(PI - f * 2.5, 6.4, 2.6); pos.lerp(o, Math.min(1, f * 1.6)); mira.lerp(cara, Math.min(1, f * 1.6)); } if (fin > 0) { const f = fin * fin * (3 - 2 * fin), o = giro(PI - f * 2.7 + u.finT * 0.12, 6.0, 2.2); pos.lerp(o, f); mira.lerp(cara, f); }
-    if (S.techo(k.p - atras)) { const q0 = P.en(k.p - atras, 0); pos.y = Math.min(pos.y, q0.y + 5.2); }
+    if (S.techo(kp - atras)) { const q0 = P.en(kp - atras, 0); pos.y = Math.min(pos.y, q0.y + 5.2); }
     if (u.tiembla > 0 && !CALMA) { u.tiembla -= dt; pos.y += Math.sin(mundo.t * 70) * u.tiembla * 0.35; }
-    const bf = as < 1 ? 78 : as > 2.1 ? 50 : r.h < 500 ? 66 : 60; u.fov += ((k.turbo > 0 && !CALMA ? bf + 11 : bf) - u.fov) * Math.min(1, dt * 6); c.fov = u.fov; c.up.set(0, 1, 0); c.position.copy(pos); c.lookAt(mira); if (r.h < 500) c.rotateX(as > 2 ? -0.10 : -0.17); const mio = c.position.distanceTo(S.ks[u.k].g.position) - 1.2; S.ks.forEach((q, j) => { q.g.visible = j === u.k || c.position.distanceTo(q.g.position) > mio; }); return c;
+    const bf = as < 1 ? 78 : as > 2.1 ? 50 : r.h < 500 ? 66 : 60; u.fov += ((k.turbo > 0 && !CALMA ? bf + 11 : bf) - u.fov) * (1 - Math.exp(-dt * 4)); c.fov = u.fov; c.up.set(0, 1, 0); c.position.copy(pos); c.lookAt(mira); if (r.h < 500) c.rotateX(as > 2 ? -0.10 : -0.17); if (!CALMA && !intro && !fin) c.rotateZ(cv.r * 0.035); const mio = c.position.distanceTo(S.ks[u.k].g.position) - 1.2; S.ks.forEach((q, j) => { q.g.visible = j === u.k || c.position.distanceTo(q.g.position) > mio; }); return c;
   }
 
   // ---------- Final, puntos y podio ----------
