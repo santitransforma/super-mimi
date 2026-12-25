@@ -1,5 +1,5 @@
 /* Deja el juego guardado en el iPad para jugar sin internet. */
-const VERSION = 'super-mimi-3';
+const VERSION = 'super-mimi-4';
 const PROPIOS = ['./', 'index.html', 'estilos.css', 'motor.js', 'munecos.js', 'mundo.js', 'sonido.js', 'app.js', 'manifest.webmanifest', 'pista-patinodromo.jpg', 'pista-playa.jpg', 'pista-sabana.jpg', 'pista-velitas.jpg', 'pista-casa.jpg', 'icono-180.png', 'icono-512.png'];
 const DE_FUERA = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 const LETRA = 'https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,500;0,700;1,800&display=swap';
