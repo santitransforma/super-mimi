@@ -9,7 +9,7 @@
       trajes: [['Súper Mimi', '#0F9A55', '#E8F03A', '#F0283C', '#12A85E', '#E8F03A', '#FFFFFF'], ['Tricolor', '#FFD90F', '#1A48C8', '#E0243A', '#1A48C8', '#FFD90F', '#FFFFFF'], ['Entreno', '#23242B', '#27C4E8', '#27C4E8', '#23242B', '#27C4E8', '#FFFFFF'], ['Fucsia', '#F0389A', '#FFFFFF', '#6A3BE0', '#F0389A', '#FFFFFF', '#FFFFFF']] },
     santi: { nombre: 'Santi', letra: 'SANTI', sello: 'mosqueton', rubor: '#D98C74', pant: '#4A4E5E', piel: '#D2A78A', pelo: '#1A1310', ojos: '#4A2A18', peinado: 'corto', casco: 'gorra', gafas: '#23242B', frase: 'El hermano que no regala nada',
       trajes: [['Negro', '#2A2C36', '#FF8A1C', null, '#2A2C36', '#FF8A1C', '#20212A'], ['Blanco', '#F2F3F7', '#2B62F0', null, '#F2F3F7', '#2B62F0', '#20212A']] },
-    kata: { nombre: 'Kata', letra: 'KATA', sello: 'flor', rubor: '#E58E8C', pant: '#4B3A78', piel: '#D9BAA8', pelo: '#94524F', mechas: '#E08FA3', ojos: '#2FA45C', peinado: 'melena', casco: 'melena', frase: 'La que lleva el ranking',
+    kata: { nombre: 'Kata', letra: 'KATA', sello: 'flor', rubor: '#E58E8C', pant: '#4B3A78', piel: '#D9BAA8', pelo: '#94524F', mechas: '#E08FA3', ojos: '#2FA45C', peinado: 'ondulado', casco: 'melena', frase: 'La que lleva el ranking',
       trajes: [['Coral', '#FF5A6E', '#FFFFFF', null, '#FF5A6E', '#FFFFFF', '#FFFFFF'], ['Violeta', '#6A3BE0', '#FFD21F', null, '#6A3BE0', '#FFD21F', '#6A3BE0']] },
     sara: { nombre: 'Sara', letra: 'SARA', sello: 'corazon', rubor: '#D07A64', pant: '#2B4A8C', piel: '#CF9A78', pelo: '#3B2116', ojos: '#5A3218', peinado: 'crespo', casco: 'melena', frase: 'La amiga que siempre se le mide',
       trajes: [['Sol', '#FFB81C', '#7A2FD0', null, '#7A2FD0', '#FFB81C', '#FFB81C'], ['Menta', '#2CC9A0', '#FFFFFF', null, '#2CC9A0', '#FFFFFF', '#2CC9A0']] },
