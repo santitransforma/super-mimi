@@ -39,7 +39,7 @@
   };
   for (const p of PISTAS) Object.assign(p, EXTRA[p.id]);
   // Súper poder propio: se carga con 10 estrellas
-  const SUPER = { mimi: ['Súper Mimi', 'Capa de estrellas y turbo largo', 'capa', 'turbo'], santi: ['Directo al tope', 'Turbo largo y tres más de repuesto', 'turbo', 'turbo3'], kata: ['Onda Kata', 'Frena a los de cerca y sale con turbo', 'pito', 'turbo'], papa: ['Modo papá', 'Regaño que frena a todos, y nada lo toca', 'pito', 'capa'], maycol: ['Curva maestra', 'Imán y turbo a la vez', 'iman', 'turbo'], pipo: ['Ladrido gigante', 'Frena a todos y jala el carro él mismo', 'pito', 'pipo'],
+  const SUPER = { mimi: ['Súper Mimi', 'Capa de estrellas y turbo largo', 'capa', 'turbo'], santi: ['Directo al tope', 'Turbo largo y tres más de repuesto', 'turbo', 'turbo3'], kata: ['Onda Kata', 'Frena a los de cerca y sale con turbo', 'pito', 'turbo'], papa: ['Modo papá', 'Regaño que frena a todos, y nada lo toca', 'pito', 'capa'], maycol: ['Curva maestra', 'Imán y turbo a la vez', 'iman', 'turbo'], michael: ['Bajada de montaña', 'Salta alto y cae con turbo', 'salto', 'turbo'], pipo: ['Ladrido gigante', 'Frena a todos y jala el carro él mismo', 'pito', 'pipo'],
     kira: ['Carrera de zorrito', 'Turbo largo e imán de estrellas', 'turbo', 'iman'],
     jaguar: ['Zarpazo', 'Turbo largo y capa', 'turbo', 'capa'], colibri: ['Mil aletazos', 'Imán y turbo a la vez', 'iman', 'turbo'], delfin: ['Ola rosada', 'Globo de agua y turbo', 'globo', 'turbo'], condor: ['Vuelo alto', 'Salta y planea con capa', 'capa', 'salto'] }, SUPER0 = ['Súper familia', 'Capa de estrellas y turbo largo', 'capa', 'turbo'];
   const superDe = id => SUPER[id] || SUPER0, OBJETOS = ['turbo', 'turbo3', 'capa', 'cono', 'rueda', 'pito', 'globo', 'iman', 'pipo'];
@@ -48,7 +48,7 @@
   // El fuerte de cada corredor: multiplica al vehículo
   const PERFILES = {
     mimi: { fuerte: 'Vuela a rueda de otro', arrastre: 1.6, derrape: 1.06 }, santi: { fuerte: 'El más veloz en recta', vmax: 1.010, acel: 0.92 }, kata: { fuerte: 'Derrapa y carga turbo antes', derrape: 1.28 },
-    papa: { fuerte: 'Se recupera rápido de los golpes', aguante: 0.5, peso: 1.35 }, maycol: { fuerte: 'Toma las curvas sin frenar', giro: 1.09, vmax: 1.004 }, kira: { fuerte: 'Se escabulle en las curvas', giro: 1.08, acel: 1.08, peso: 0.85 }, pipo: { fuerte: 'Arranca como un cohete', acel: 1.35, giro: 1.05, vmax: 0.994, peso: 0.7 },
+    papa: { fuerte: 'Se recupera rápido de los golpes', aguante: 0.5, peso: 1.35 }, maycol: { fuerte: 'Toma las curvas sin frenar', giro: 1.09, vmax: 1.004 }, michael: { fuerte: 'Salta más lejos y se frena menos en la orilla', salto: 1.2, orilla: 1.15 }, kira: { fuerte: 'Se escabulle en las curvas', giro: 1.08, acel: 1.08, peso: 0.85 }, pipo: { fuerte: 'Arranca como un cohete', acel: 1.35, giro: 1.05, vmax: 0.994, peso: 0.7 },
     jaguar: { fuerte: 'Gran salida', acel: 1.2 }, colibri: { fuerte: 'Gira en una moneda', giro: 1.12, peso: 0.7 }, delfin: { fuerte: 'Pasa mejor por la orilla', orilla: 1.25 }, condor: { fuerte: 'Salta más lejos', salto: 1.3 }
   };
 
