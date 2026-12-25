@@ -65,7 +65,7 @@
   }
 
   // ---------- Inicio: la familia en la línea de salida ----------
-  const VEH = { mimi: 'carro', santi: 'moto', kata: 'patines', papa: 'carro', maycol: 'moto', pipo: 'carro', kira: 'patines', jaguar: 'moto', colibri: 'patines', delfin: 'carro', condor: 'moto' };
+  const VEH = { mimi: 'carro', santi: 'moto', kata: 'patines', sara: 'patines', papa: 'carro', maycol: 'moto', pipo: 'carro', kira: 'patines', jaguar: 'moto', colibri: 'patines', delfin: 'carro', condor: 'moto' };
   const FILA = [[12.2, 0], [8.0, 3.0], [8.0, -3.0], [3.4, 5.1], [3.4, -5.1], [2.4, 1.7], [2.4, -1.9]];
   const caras = {}; function cara(id, traje = 0) { // retrato hecho con el mismo muñeco 3D
     const p = personas()[id], ll = JSON.stringify([p.nombre, p.casco, p.piel, p.pelo, p.ojos, p.peinado, p.gafas, p.barba, p.trajes[traje % p.trajes.length]]); if (caras[ll]) return caras[ll];
@@ -185,7 +185,7 @@
     fin(); limpiarTaller(); poner(`<div class="cargando"><b>${esc(def.nombre)}</b><span>${copa ? `${copa.rev ? 'Copa Pipo' : 'Copa Mimi'}, carrera ${copa.i + 1} de ${Motor.PISTAS.length}` : ex.av !== undefined ? `Aventura, nivel ${ex.av + 1} de 10` : ex.tur ? `Turno de ${esc(personas()[as[0].persona].nombre)}` : 'Calentando motores'}</span></div>`); E = { modo: 'quieto' };
     setTimeout(() => {
       E = { modo: 'carrera', as, copa, ex, n: as.length, graba: [] }; mundo.ajustar(as.length); const riv = Object.keys(VEH).filter(p => !as.some(a => a.persona === p));
-      const lista = (ex.tur ? [] : riv.slice(0, (as.length > 2 ? 6 : 7) - as.length)).map((p, i) => ({ persona: p, vehiculo: VEH[p], humano: null, traje: 0 })); as.forEach((a, i) => lista.push({ persona: a.persona, vehiculo: a.veh, traje: a.traje, ayuda: a.ayuda, humano: i }));
+      const lista = (ex.tur ? [] : riv.slice(0, (as.length > 2 ? 6 : 8) - as.length)).map((p, i) => ({ persona: p, vehiculo: VEH[p], humano: null, traje: 0 })); as.forEach((a, i) => lista.push({ persona: a.persona, vehiculo: a.veh, traje: a.traje, ayuda: a.ayuda, humano: i }));
       armarCarrera(def, lista, ex.vueltas || G.vueltas, ex.nivel || G.nivel); if (ex.tur) E.fan = fantasma(ex.tur); poner(''); asientosCarrera(); Sonido.motores(as.map(a => a.veh)); Sonido.tocar(def.tema); Sonido.ambiente(def.tema); $('#pausar').hidden = false; E.guia = as.map(() => ({ paso: G.visto ? 9 : 0, t: 0 }));
     }, 60);
   }
